@@ -1,0 +1,11 @@
+@font-face{font-family:Playfair;src:url("/rtc-website/assets/playfair-display/playfair-display-latin-wght-normal.woff2") format("woff2");font-display:swap;font-weight:400 900}
+:root{color-scheme:dark;font:1rem/1.55 system-ui,sans-serif;color:#f7eedf;background:#171814}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}header,main,nav{width:min(100% - 3rem,72rem);margin:auto}header,nav,.actions{display:flex;align-items:center;gap:1.4rem}
+header{justify-content:space-between;padding:1rem 0;border-bottom:1px solid #514a36}header img{display:block;border-radius:.4rem}
+a{color:#efd7a7;text-underline-offset:.28em}a:focus-visible{outline:2px solid #edd08f;outline-offset:4px}
+main{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,6vw,6rem);padding:clamp(2rem,8vw,7rem) 0}
+.eyebrow{font-size:.76rem;text-transform:uppercase;letter-spacing:.12em;color:#e8c682}h1{font:500 clamp(2.1rem,4.4vw,4rem)/1.09 Playfair,Georgia,serif;margin:.5em 0}
+h1 span{display:block;color:#ebc580;font-size:1.35em}.copy>p:not(.eyebrow){color:#ddd4c4;max-width:38ch}
+.actions{margin-top:2rem;flex-wrap:wrap}.primary{background:#ebc580;color:#241d0f;text-decoration:none;padding:.8rem 1.1rem;font-weight:650}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border:1px solid #514a36}nav{flex-wrap:wrap;border-top:1px solid #514a36;padding:1.25rem 0;font-size:.92rem}
+@media(max-width:700px){main{grid-template-columns:1fr;gap:1.8rem}.actions{margin-top:1.2rem}figure img{max-height:20rem;object-fit:cover}}
