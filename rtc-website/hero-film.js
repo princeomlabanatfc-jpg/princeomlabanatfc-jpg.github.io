@@ -1,5 +1,4 @@
 (() => {
-  const film = document.getElementById('rtc-film');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   // Retire credentials created by earlier browser-only accounts on this device.
   try {
@@ -15,25 +14,46 @@
       status.textContent = 'Copied. Open Google, choose your stars and paste your review.';
     } catch { draft.select(); status.textContent = 'Your review is selected. Use Copy on your device.'; }
   });
-  let visible = false;
-  let filmLoaded = false;
-  function syncFilm() {
-    if (visible && !document.hidden && !motion.matches && !navigator.connection?.saveData) {
-      if (!filmLoaded) {
-        for (const source of film.querySelectorAll('source[data-src]')) source.src = source.dataset.src;
-        filmLoaded = true;
-        film.load();
-      }
-      film.play().catch(() => { if (!film.muted && visible) { film.muted = true; film.play().catch(() => {}); } });
-    } else film.pause();
+  const photos = [...document.querySelectorAll('.hero-photo')];
+  const toggle = document.querySelector('.hero-toggle');
+  let photoIndex = 0;
+  let heroVisible = false;
+  let paused = false;
+  let timer;
+  let revision = 0;
+
+  function schedulePhoto() {
+    clearTimeout(timer);
+    const ticket = ++revision;
+    const still = motion.matches || navigator.connection?.saveData;
+    toggle.hidden = Boolean(still);
+    if (paused || still || !heroVisible || document.hidden) return;
+    timer = setTimeout(async () => {
+      const nextIndex = (photoIndex + 1) % photos.length;
+      const next = photos[nextIndex];
+      if (!next.srcset) next.srcset = next.dataset.srcset;
+      try { await next.decode(); } catch { return; }
+      if (ticket !== revision) return;
+      photos[photoIndex].classList.remove('active');
+      next.classList.add('active');
+      photoIndex = nextIndex;
+      schedulePhoto();
+    }, 6500);
   }
+
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    toggle.textContent = paused ? '▶' : 'Ⅱ';
+    toggle.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    schedulePhoto();
+  });
   new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    syncFilm();
-  }).observe(film);
-  motion.addEventListener('change', syncFilm);
-  navigator.connection?.addEventListener('change', syncFilm);
-  document.addEventListener('visibilitychange', syncFilm);
+    heroVisible = entry.isIntersecting;
+    schedulePhoto();
+  }).observe(document.getElementById('hero'));
+  document.addEventListener('visibilitychange', schedulePhoto);
+  motion.addEventListener('change', schedulePhoto);
+  navigator.connection?.addEventListener('change', schedulePhoto);
 
   document.querySelectorAll('.fc').forEach(card => {
     card.tabIndex = 0;
@@ -172,7 +192,6 @@
       video.addEventListener('error', () => { video.src = src; }, {once:true});
     }
   }
-  const hero = document.getElementById('rtc-film');
   const soundDialog = document.getElementById('event-sound-choice');
   const preferenceKey = 'rtc-event-sound';
   let preference = null;
@@ -347,7 +366,6 @@
       mediaObserver.unobserve(target);
     }
   }, {rootMargin:'420px 0px', scrollMargin:'0px 320px'});
-  let watching = false;
   function observeMedia(container) {
     container.querySelectorAll('img[data-photo],video[data-poster]').forEach(el => mediaObserver.observe(el));
   }
@@ -355,20 +373,7 @@
   menu.addEventListener('menu-replacing', () => {
     menu.querySelectorAll('img[data-photo]').forEach(el => mediaObserver.unobserve(el));
   });
-  menu.addEventListener('menu-rendered', () => { if (watching) observeMedia(menu); });
-  function startPhotos() {
-    if (watching || document.hidden) return;
-    watching = true;
-    clearTimeout(fallback);
-    observeMedia(document);
-    document.removeEventListener('scroll', startPhotos);
-    document.removeEventListener('visibilitychange', startPhotos);
-  }
-  const fallback = setTimeout(startPhotos, 1800);
-  hero.addEventListener('loadeddata',startPhotos,{once:true});
-  hero.addEventListener('error',startPhotos,{once:true});
-  document.addEventListener('scroll',startPhotos,{passive:true});
-  document.addEventListener('visibilitychange',startPhotos);
-  if (location.hash || hero.readyState >= 2 || hero.error || reduceMotion.matches || navigator.connection?.saveData) startPhotos();
+  menu.addEventListener('menu-rendered', () => observeMedia(menu));
+  observeMedia(document);
   updateButtons();
 })();
