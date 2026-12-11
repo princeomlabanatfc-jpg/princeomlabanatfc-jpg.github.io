@@ -247,12 +247,23 @@ for (const id of ['fN', 'fP']) {
   const input = document.getElementById(id);
   input.addEventListener('input', () => input.setCustomValidity(''));
 }
+function clearPreview() {
+  document.getElementById('inquiry-summary').textContent = '';
+  whatsAppLink.removeAttribute('href');
+}
 function editInquiry() {
+  clearPreview();
   inquiryReview.hidden = true;
   inquiryForm.hidden = false;
   document.getElementById('fN').focus();
 }
 document.getElementById('edit-inquiry').addEventListener('click', editInquiry);
+window.addEventListener('pagehide', () => {
+  clearPreview();
+  inquiryReview.hidden = true;
+  inquiryForm.hidden = false;
+  inquiryForm.reset();
+});
 
 function selPkg(pkg){if(inquiryForm.hidden) editInquiry();const el=document.getElementById('fPk');if(el)el.value=pkg;document.getElementById('inquiry').scrollIntoView({behavior:'smooth'});showToast(`${pkg.split(' ')[0]} package selected! ✦`);}
 

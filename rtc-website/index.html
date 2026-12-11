@@ -4,7 +4,7 @@
 
 <meta name="google-site-verification" content="RkJxq8l0TFuV9D9Shwr-7R7DtLeUv9JfZ1YkZdvPsps" />
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="192x192" href="images/rtc-logo.png">
 <link rel="apple-touch-icon" href="images/rtc-logo.png">
 <meta name="referrer" content="no-referrer">
@@ -49,7 +49,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="homepage.css?v=rtc-facts1">
-<link rel="stylesheet" href="site.css?v=rtc-editorial1">
+<link rel="stylesheet" href="site.css?v=privacy2">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -167,7 +167,7 @@
     <img class="hero-photo" data-srcset="images/photographs/paneer-tikka.webp 800w, images/photographs/paneer-tikka-wide.webp 1600w" sizes="100vw" alt="">
     <img class="hero-photo" data-srcset="images/photographs/saffron-rasgulla.webp 800w, images/photographs/saffron-rasgulla-wide.webp 1600w" sizes="100vw" alt="">
   </div>
-  <button type="button" class="hero-toggle" aria-label="Pause slideshow" hidden>Ⅱ</button>
+
 
 </section>
 
@@ -300,7 +300,7 @@
     </div>
     <p class="menu-count" id="menu-count" role="status"></p>
     <template id="dish-card"><article class="menu-card"><div class="mim"><span class="dish-symbol" aria-hidden="true"></span><img alt="" loading="lazy" decoding="async"></div><div class="dish-copy"><p></p><h3></h3><span></span></div></article></template>
-    <div class="mg" id="mGrid"></div><noscript>
+    <div class="mg" id="mGrid"></div><div id="listed-menu">
 <div style="padding:1rem 2rem;font-family:sans-serif;background:#111;color:#F2E8C2;font-size:14px">
 <h2 style="color:#D4AA50">RTC Vegetarian Menu – 700+ Items</h2>
 <h3 style="color:#D4AA50">Beverages</h3>
@@ -321,7 +321,7 @@
 <p>Gulab Jamun, Rasmalai, Jalebi, Gajar Halwa, Kheer, Kulfi, Ice Cream, Shahi Tukda</p>
 <p><strong>Contact: +91 98250 95714</strong></p>
 </div>
-</noscript>
+</div>
   </div>
 </section>
 <div class="sdiv"></div>
@@ -394,7 +394,7 @@
 <!-- TRIPLE GUARANTEE -->
 <section id="guarantee" class="sec" style="background:linear-gradient(135deg,#151515,#1A1A1A)">
   <div class="wrap">
-    <div class="tc rv" style="margin-bottom:3rem"><span class="ey">Our Commitment To You</span><h2 class="hd">The RTC <span class="gt">Triple Guarantee</span></h2><div class="dl"></div><p style="font-family:var(--fb);font-size:1.07rem;color:var(--wd);max-width:580px;margin:0 auto">Every event we cater comes with three non-negotiable promises. We stake our 16-year reputation on each one.</p></div>
+    <div class="tc rv" style="margin-bottom:3rem"><span class="ey">Our Commitment To You</span><h2 class="hd">The RTC <span class="gt">Triple Guarantee</span></h2><div class="dl"></div><p style="font-family:var(--fb);font-size:1.07rem;color:var(--wd);max-width:580px;margin:0 auto">Every event we cater comes with three non-negotiable promises. Our team plans these details with you before your event.</p></div>
     <div class="tg3-grid stg">
       <div class="tg3-card"><div class="guarantee-heading"><div class="tg3-num">1</div><span class="tg3-ico"><span aria-hidden="true">🌱</span></span></div><div class="tg3-title">Fresh Food Quality Guarantee</div><p class="tg3-text">We prepare food using fresh ingredients and professional cooking standards. If the food quality does not meet the agreed standards, we will work with you to resolve the issue immediately.</p><span class="tg3-badge"><span aria-hidden="true">✅</span> Quality Assured</span></div>
       <div class="tg3-card"><div class="guarantee-heading"><div class="tg3-num">2</div><span class="tg3-ico"><span aria-hidden="true">⏰</span></span></div><div class="tg3-title">On-Time Service Guarantee</div><p class="tg3-text">Our team arrives early and ensures buffet setup and service are ready before guests begin dining. We plan logistics carefully so your event runs smoothly without delays.</p><span class="tg3-badge"><span aria-hidden="true">✅</span> Always On Time</span></div>
@@ -474,7 +474,7 @@
       <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide staff and serving arrangements?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. Our complete catering service includes professional chefs, trained serving staff, and full buffet setup management. We handle everything from food station arrangement to guest-facing service — so you can relax and enjoy your own event.</div></div></div>
       <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What safety and hygiene standards do you follow?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">We maintain strict food hygiene standards throughout. This includes using fresh ingredients sourced daily, professional kitchen equipment, sanitary food handling practices, and regular quality checks. All our chefs follow food safety protocols to ensure every dish served is safe, fresh, and delicious.</div></div></div>
       <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Why do most clients choose RTC for their events?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Clients choose RTC for consistent food quality, reliable service staff, and flexible menu customization. Our focus is not just food quantity but taste, presentation, and the overall guest experience.</div></div></div>
-      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can guests with dietary restrictions be accommodated?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. We accommodate all dietary requirements including Jain (no onion, garlic, root vegetables), low-spice for elderly guests, nut-free options, and other special dietary needs. Simply inform us in advance and we will prepare dedicated options for those guests — handled with complete care and separation.</div></div></div>
+      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can guests with dietary restrictions be accommodated?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Tell RTC which ingredients guests need to avoid. Before booking, ask the kitchen to confirm ingredients, preparation and possible cross-contact for each dish.</div></div></div>
     </div>
     <div class="faq-cta-box rv">
       <h4>Still have questions?</h4>
@@ -502,24 +502,25 @@
           <h3 style="font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--wh);margin-bottom:1.5rem">Request a Proposal</h3>
           <section class="inquiry-review" id="inquiry-review" aria-labelledby="review-title" hidden>
             <h3 id="review-title" tabindex="-1">Review your inquiry</h3>
-            <p>Open WhatsApp, then press Send to share these details with RTC.</p>
+            <p>Continue to share this draft with WhatsApp. Press Send in WhatsApp to deliver it to RTC.</p>
             <pre id="inquiry-summary"></pre>
             <a id="inquiry-whatsapp" class="bg" target="_blank" rel="noopener noreferrer">Continue to WhatsApp</a>
             <button id="edit-inquiry" type="button">Edit details</button>
           </section>
           <form id="fInner">
+            <p class="inquiry-privacy">Preview your details on this device. Opening WhatsApp shares the draft with WhatsApp. <a href="site-information.html">Privacy &amp; booking terms</a></p>
             <div class="fr"><div class="fg"><label for="fN">Your Name *</label><input type="text" id="fN" required autocomplete="name" maxlength="100" placeholder="Full Name"></div><div class="fg"><label for="fP">Phone Number *</label><input type="tel" id="fP" required autocomplete="tel" maxlength="25" placeholder="+91 XXXXX XXXXX"></div></div>
             <div class="fr"><div class="fg"><label for="fE">Email address (optional)</label><input type="email" id="fE" autocomplete="email" maxlength="254" placeholder="your@email.com"></div><div class="fg"><label for="fEv">Event Type *</label><select id="fEv" required><option value="">Select Event</option><option>Wedding</option><option>Engagement Party</option><option>Anniversary</option><option>Birthday Party</option><option>Corporate Event</option><option>Religious Ceremony</option><option>Conference</option><option>Free Tasting Request</option><option>Other</option></select></div></div>
             <div class="fr"><div class="fg"><label for="fD">Event Date</label><input type="date" id="fD"></div><div class="fg"><label for="fTime">Time of day</label><select id="fTime"><option value="">Select a time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div></div>
             <div class="fr event-location">
               <div class="fg location-field">
                 <label for="fState">Event state / UT</label>
-                <input type="text" id="fState" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="state-options" placeholder="Search states" autocomplete="off" spellcheck="false">
+                <input type="text" id="fState" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="state-options" placeholder="Search states" autocomplete="off" spellcheck="false">
                 <ul id="state-options" class="location-options" role="listbox" aria-label="States and union territories" hidden></ul>
               </div>
               <div class="fg location-field">
                 <label for="fDistrict">District</label>
-                <input type="text" id="fDistrict" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="district-options" placeholder="Select state first" autocomplete="off" spellcheck="false" disabled>
+                <input type="text" id="fDistrict" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="district-options" placeholder="Select state first" autocomplete="off" spellcheck="false" disabled>
                 <ul id="district-options" class="location-options" role="listbox" aria-label="Districts" hidden></ul>
               </div>
             </div>
@@ -570,9 +571,9 @@
     </div>
     <div class="fc2"><h4>Quick Links</h4><ul><li><a href="#about">About RTC</a></li><li><a href="#events">Events We Cater</a></li><li><a href="#packages">Packages &amp; Pricing</a></li><li><a href="#menu">Explore 700+ Menu</a></li><li><a href="#tasting">Free Food Tasting</a></li><li><a href="#inquiry">Book Now</a></li></ul></div>
     <div class="fc2"><h4>Cuisines</h4><ul><li><a href="#menu">North Indian / Punjabi</a></li><li><a href="#menu">Gujarati Special</a></li><li><a href="#menu">Rajasthani</a></li><li><a href="#menu">South Indian</a></li><li><a href="#menu">Chinese</a></li><li><a href="#menu">Continental</a></li><li><a href="#menu">Jain Menus</a></li></ul></div>
-    <div class="fc2"><h4>Contact</h4><a href="#customer-review">Review your event</a><ul><li><a href="tel:+919825095714"><span aria-hidden="true">📞</span> 98250 95714</a></li><li><a href="tel:+919898077416"><span aria-hidden="true">📞</span> 98980 77416</a></li><li><a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✨</span> WhatsApp</a></li></ul></div>
+    <div class="fc2"><h4>Contact</h4><a href="#customer-review">Review your event</a><a href="site-information.html">Privacy &amp; booking terms</a><button type="button" class="hero-toggle" hidden>Pause homepage slideshow</button><ul><li><a href="tel:+919825095714"><span aria-hidden="true">📞</span> 98250 95714</a></li><li><a href="tel:+919898077416"><span aria-hidden="true">📞</span> 98980 77416</a></li><li><a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✨</span> WhatsApp</a></li></ul></div>
   </div>
-  <div class="fbot"><span class="fcp"><span aria-hidden="true">©</span> <span id="copyright-year">2026</span> RTC – Rocco's The Catering. All Rights Reserved. | 100% Pure Vegetarian Since 2014</span><span class="fcp">✦ We Create Flavors for You ✦</span></div>
+  <div class="fbot"><span class="fcp"><span aria-hidden="true">©</span> <span id="copyright-year">2026</span> RTC – Rocco's The Catering. | 100% Pure Vegetarian Since 2014</span><span class="fcp">✦ We Create Flavors for You ✦</span></div>
 </footer>
 
 <!-- MOBILE STICKY CTA BAR -->
@@ -610,9 +611,9 @@
 </div>
 
 
-<script src="site.js?v=rtc-facts1" defer></script>
-<script src="catering-assistant.js?v=1" defer></script>
-<script src="hero-film.js?v=rtc-editorial1" defer></script>
+<script src="site.js?v=privacy2" defer></script>
+<script src="catering-assistant.js?v=privacy2" defer></script>
+<script src="hero-film.js?v=privacy2" defer></script>
 <script src="event-locations.js?v=20261205" defer fetchpriority="low"></script>
 </body>
 </html>

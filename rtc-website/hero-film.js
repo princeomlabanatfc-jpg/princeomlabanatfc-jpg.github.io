@@ -43,8 +43,7 @@
 
   toggle.addEventListener('click', () => {
     paused = !paused;
-    toggle.textContent = paused ? '▶' : 'Ⅱ';
-    toggle.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    toggle.textContent = paused ? 'Play homepage slideshow' : 'Pause homepage slideshow';
     schedulePhoto();
   });
   new IntersectionObserver(([entry]) => {

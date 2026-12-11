@@ -20,8 +20,8 @@
   }
   for (const item of allItems()) record(item.n, item.d, 'menu');
   // Additional named dishes in the published text menu.
-  const listedMenu = document.querySelector('#mGrid + noscript');
-  const reference = new DOMParser().parseFromString(listedMenu.textContent, 'text/html');
+  const reference = document.getElementById('listed-menu');
+  reference.hidden = true;
   for (const heading of reference.querySelectorAll('h3')) {
     const category = heading.textContent.trim();
     for (const dish of heading.nextElementSibling.textContent.split(',')) {
