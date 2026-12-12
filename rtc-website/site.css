@@ -230,7 +230,55 @@ dialog.sound-choice {position:fixed;inset:0;margin:auto;text-align:center;width:
   .paired-actions > a {padding:.65rem .55rem;font-size:.63rem;letter-spacing:.055em}
   .faq-cta-box {padding-inline:.75rem}
 }
-#tasting .tg {display:block;max-width:46rem;margin-inline:auto}
+#tasting .tg {
+  display:grid;grid-template-columns:minmax(15rem,26rem) minmax(0,38rem);
+  gap:clamp(2rem,6vw,6rem);align-items:center;justify-content:center;margin-inline:auto
+}
+.tasting-invite {
+  position:relative;isolation:isolate;width:100%;max-width:25rem;justify-self:center;
+  perspective:1000px;background:#efe3c9;color:#382c1b;
+  box-shadow:2px 2px #937c51,4px 4px #302b24,5px 5px #bda57c,0 16px 26px #0004
+}
+.invite-page,.invite-cover {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  min-height:clamp(17rem,30vw,23rem);padding:2.3rem 1.8rem 4.25rem;
+  outline:1px solid #9b835b;outline-offset:-.65rem
+}
+.invite-page {background:linear-gradient(100deg,#d6c6a8,#f6ecd8 14%,#eee1c7);gap:.85rem}
+.invite-imprint,.invite-toggle {font:600 .67rem/1.4 var(--fu);letter-spacing:.13em;text-transform:uppercase}
+.invite-page h3,.invite-cover strong {font:500 clamp(2.15rem,4vw,3.5rem)/.96 var(--fd);color:inherit}
+.invite-page p {font:1.12rem/1.45 var(--fb);max-width:23ch}
+.invite-page a {color:#473314;text-underline-offset:.25em;font:600 .88rem var(--fu);padding:.55rem}
+.invite-cover {
+  position:absolute;inset:0;gap:.65rem;color:#e7ca8e;
+  background:linear-gradient(110deg,#171716,#2b2822 19%,#201f1d 65%,#171716);
+  transform-origin:left center;backface-visibility:hidden;pointer-events:none;
+  transition:transform .52s cubic-bezier(.25,.7,.2,1),opacity .4s ease
+}
+.invite-cover img {width:3.6rem;height:3.6rem;object-fit:contain;filter:brightness(0) saturate(100%) invert(79%) sepia(28%) saturate(630%)}
+.invite-cover i {font-family:var(--fb);font-weight:400}
+.invite-cover[hidden],.invite-toggle[hidden] {display:none}
+.is-open .invite-cover {transform:rotateY(-88deg);opacity:0}
+.invite-toggle {
+  position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;
+  width:100%;padding:0 1rem 1.5rem;background:transparent;border:0;color:#ebd5a8;cursor:pointer
+}
+.is-open .invite-toggle {inset:auto 0 .65rem;width:max-content;margin:auto;padding:.75rem;color:#574733}
+.invite-toggle:focus-visible,.invite-page a:focus-visible {outline:2px solid currentColor;outline-offset:-4px}
+.pkb {width:100%;cursor:pointer}
+#packages .pkw.ft {transition:border-color .2s}
+#packages .pkw.ft:focus-within {border-color:#fff0ba}
+@media(hover:hover){#packages .pkw.ft:hover {border-color:#fff0ba}}
+#faq .faq-a {display:grid;grid-template-rows:0fr;max-height:none;padding-bottom:0;transition:grid-template-rows .22s ease,padding-bottom .22s ease}
+#faq .open .faq-a {grid-template-rows:1fr;padding-bottom:1.2rem}
+#faq .faq-a-inner {overflow:hidden;min-height:0}
+@media(max-width:760px){
+  #tasting .tg {grid-template-columns:minmax(0,36rem);gap:2.5rem}
+  .tasting-invite {max-width:22rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .tasting-invite .invite-cover,#packages .pkw.ft,#faq .faq-a,#faq .faq-arr {transition:none}
+}
 #fInner .fr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:.65rem;margin-bottom:.65rem}
 #fInner .fr .fg {min-width:0;margin:0}
 #fInner .fr :is(input,select) {width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:.6rem .5rem}

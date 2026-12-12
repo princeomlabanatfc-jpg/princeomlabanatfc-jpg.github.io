@@ -63,12 +63,16 @@ function renderMenu() {
 }
 
 function swTab(category, button) {
+  const changed = category !== menuCategory;
   menuCategory = category;
   document.querySelectorAll('#mts button').forEach(tab => {
     tab.classList.toggle('ac', tab === button);
     tab.setAttribute('aria-pressed', String(tab === button));
   });
   renderMenu();
+  if (changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.getElementById('mGrid').animate([{opacity:0.72}, {opacity:1}], {duration:160});
+  }
 }
 dishSearch.addEventListener('input', renderMenu);
 swTab('all', document.querySelector('#mts button'));
@@ -258,6 +262,27 @@ function editInquiry() {
   document.getElementById('fN').focus();
 }
 document.getElementById('edit-inquiry').addEventListener('click', editInquiry);
+const invitation = document.querySelector('.tasting-invite');
+const inviteToggle = invitation.querySelector('.invite-toggle');
+const inviteInside = document.getElementById('invite-inside');
+inviteInside.inert = true;
+invitation.querySelector('.invite-cover').hidden = false;
+inviteToggle.hidden = false;
+inviteToggle.addEventListener('click', () => {
+  const open = invitation.classList.toggle('is-open');
+  inviteToggle.setAttribute('aria-expanded', String(open));
+  inviteToggle.textContent = open ? 'Close invitation' : 'Open invitation';
+  inviteInside.inert = !open;
+  if (open) inviteInside.querySelector('a').focus({preventScroll:true});
+});
+document.querySelectorAll('[data-request-tasting]').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (inquiryForm.hidden) editInquiry();
+    document.getElementById('fEv').value = 'Free Tasting Request';
+    document.getElementById('fN').focus({preventScroll:true});
+  });
+});
 window.addEventListener('pagehide', () => {
   clearPreview();
   inquiryReview.hidden = true;
@@ -294,18 +319,23 @@ function scramble(el,target){
 }
 
 /* FAQ ACCORDION */
-function toggleFAQ(btn){
-  const item=btn.parentElement;
-  const wasOpen=item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(x=>x.classList.remove('open'));
-  if(!wasOpen)item.classList.add('open');
+function setFAQOpen(item, open) {
+  item.classList.toggle('open', open);
+  item.querySelector('.faq-q').setAttribute('aria-expanded', String(open));
+  item.querySelector('.faq-a').inert = !open;
+}
+function toggleFAQ(btn) {
+  const item = btn.parentElement;
+  const previous = document.querySelector('.faq-item.open');
+  if (previous) setFAQOpen(previous, false);
+  if (previous !== item) setFAQOpen(item, true);
 }
 function filterFAQ(cat,btn){
   document.querySelectorAll('.faqc').forEach(b=>b.classList.remove('ac'));btn.classList.add('ac');
   document.querySelectorAll('.faq-item').forEach(item=>{
     if(cat==='all'||item.dataset.cat===cat)item.classList.remove('faq-hidden');
     else item.classList.add('faq-hidden');
-    item.classList.remove('open');
+    if (item.classList.contains('open')) setFAQOpen(item, false);
   });
 }
 /* MAGNETIC BUTTONS */
@@ -406,13 +436,14 @@ function closeSEOPage(){
 }
 
 
-document.querySelectorAll('.faq-q').forEach(question => {
+document.querySelectorAll('.faq-q').forEach((question, index) => {
   question.tabIndex = 0;
   question.setAttribute('role', 'button');
   const item = question.parentElement;
-  const update = () => question.setAttribute('aria-expanded', String(item.classList.contains('open')));
-  new MutationObserver(update).observe(item, {attributes:true, attributeFilter:['class']});
-  update();
+  const answer = item.querySelector('.faq-a');
+  answer.id = 'faq-answer-' + index;
+  question.setAttribute('aria-controls', answer.id);
+  setFAQOpen(item, item.classList.contains('open'));
   question.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); question.click(); }
   });
