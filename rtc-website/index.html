@@ -4,7 +4,7 @@
 
 <meta name="google-site-verification" content="RkJxq8l0TFuV9D9Shwr-7R7DtLeUv9JfZ1YkZdvPsps" />
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="192x192" href="images/rtc-logo.png">
 <link rel="apple-touch-icon" href="images/rtc-logo.png">
 <meta name="referrer" content="no-referrer">
@@ -44,12 +44,15 @@
 
 <title>RTC - Rocco's The Catering | 100% Veg</title>
 
-<link rel="preload" as="image" href="images/photographs/dessert-table.webp" imagesrcset="images/photographs/dessert-table.webp 800w, images/photographs/dessert-table-wide.webp 1600w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(max-width: 600px)" href="images/photographs/dessert-table-mobile.avif" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/playfair-display/playfair-display-latin-wght-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/montserrat/montserrat-latin-wght-normal.woff2">
 <meta name="theme-color" content="#111111">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="homepage.css?v=rtc-facts1">
-<link rel="stylesheet" href="site.css?v=tasting1">
+<link rel="stylesheet" href="homepage.css?v=rtc6">
+<link rel="stylesheet" href="site.css?v=rtc6">
+<link rel="stylesheet" href="celebration.css?v=rtc6">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -64,22 +67,15 @@
 ]}
 </script>
 </head>
-<body><div class="intro-mark" aria-hidden="true"><span>RTC</span><small>Rocco’s The Catering</small></div>
+<body class="celebration">
 <dialog class="sound-choice" id="event-sound-choice" aria-labelledby="sound-title" aria-describedby="sound-help">
   <div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <h2 id="sound-title">Enter with sound?</h2>
-  <p id="sound-help">Choose whether the event films play with sound.</p>
+  <p id="sound-help">Choose how the event films play. You can change this above the films.</p>
   <button type="button" data-sound="on">Enable sound</button>
   <button type="button" data-sound="off">Keep muted</button>
 </dialog>
 <a href="#main-content" class="skip-link">Skip to main content</a>
-
-<!-- AURORA BACKGROUND -->
-<div class="aurora">
-  <div class="aurora-b ab1"></div>
-  <div class="aurora-b ab2"></div>
-  <div class="aurora-b ab3"></div>
-</div>
 
 <!-- SCROLL PROGRESS -->
 <div id="spb"></div>
@@ -88,7 +84,7 @@
 <!-- CURSOR -->
 
 <!-- TOAST -->
-<div id="tst"><div class="tst-t">✦ Notification</div><div class="tst-m" id="tstM"></div></div>
+<div id="tst"><div class="tst-t">Notification</div><div class="tst-m" id="tstM"></div></div>
 
 <!-- SEC NAV -->
 <div id="sn">
@@ -105,7 +101,6 @@
   <a class="sd" data-l="Book Now" data-s="inquiry" href="#inquiry" aria-label="Book Now"></a>
   <a class="sd seo-dot" data-l="More about RTC" href="about.html" aria-label="More about RTC"></a>
 </div>
-<a href="#inquiry" class="scta">Book Your Event ✦</a>
 
 <!-- WHATSAPP -->
 <div id="waf">
@@ -113,9 +108,24 @@
 </div>
 <!-- CHATBOT -->
 <div id="cbot">
-  <button type="button" class="ctog" aria-controls="cwin" aria-expanded="false" aria-label="Open or close catering chat" data-toggle-chat><span aria-hidden="true">✨</span></button>
-  <div class="cwin" id="cwin" inert>
-    <div class="ch"><div class="cav"><span aria-hidden="true">👨‍🍳</span></div><div><h4>RTC Catering Assistant</h4><small>Menu, packages and event planning</small></div><button type="button" class="chat-close" data-toggle-chat aria-label="Close chat">×</button></div>
+  <button type="button" class="ctog" aria-controls="cwin" aria-expanded="false" aria-label="Chat with RTC" data-toggle-chat><span aria-hidden="true">✨</span></button>
+  <div class="cwin" id="cwin" role="region" aria-label="RTC Catering Assistant" inert>
+    <div class="ch"><div class="cav"><svg class="chef" viewBox="0 0 80 80" aria-hidden="true">
+        <circle fill="#f1c572" cx="40" cy="40" r="39"/>
+        <path fill="#fff7e9" d="M14 69Q40 44 66 69Q40 90 14 69"/>
+        <path fill="#9d331f" d="m29 56 11 6 11-6-3 10-6-1 4 10-6-4-4 5 2-11-6 1z"/>
+        <g class="chef-face" stroke="#382018" stroke-linecap="round" stroke-linejoin="round">
+          <path fill="#382018" d="M21 43Q13 18 41 18Q67 20 59 44Z"/>
+          <path fill="#d7844b" stroke-width="1.6" d="M22 39C13 33 14 49 23 48Q25 61 40 61T57 48C66 49 68 33 58 39V25H22Z"/>
+          <path fill="#ffc384" stroke="none" d="M24 33H55V43Q54 58 40 58Q24 58 24 43Z"/>
+          <path fill="#fffaf2" stroke-width="2.1" d="M21 33V24C7 23 11 6 26 10C31 -1 48 -1 54 10C69 6 73 23 59 24V33Q40 30 21 33Z"/>
+          <path fill="none" stroke="#cea98b" stroke-width="1.8" d="M22 27Q40 24 58 27M31 25L28 18M48 25L51 17"/>
+          <path fill="none" stroke-width="2.4" d="M27 37Q30 34 34 36M46 36Q50 34 53 37"/>
+          <g class="chef-eyes" fill="#301a16"><ellipse cx="31" cy="41" rx="1.55" ry="2.2"/><ellipse cx="49" cy="41" rx="1.55" ry="2.2"/></g>
+          <path fill="#382018" d="M40 47Q35 43 31 47Q28 50 25 46Q27 55 40 49Q53 55 55 46Q52 50 49 47Q45 43 40 47Z"/>
+          <path fill="none" stroke-width="1.7" d="M36 53Q40 57 44 53"/>
+        </g>
+      </svg></div><div><h4 aria-level="3">RTC Catering Assistant</h4><small>Menus, prices and event planning</small></div><button type="button" class="chat-close" data-toggle-chat aria-label="Close chat">Close</button></div>
     <div class="cmsgs" id="cmsgs" role="log" aria-live="polite"></div>
     <div class="cqb">
       <button class="qb" data-question="Wedding packages"><span aria-hidden="true">✨</span> Wedding</button>
@@ -125,18 +135,20 @@
       <button class="qb" data-question="Jain menu"><span aria-hidden="true">🌱</span> Jain</button>
       <button class="qb" data-question="Contact details"><span aria-hidden="true">📞</span> Contact</button>
     </div>
-    <div class="cinr"><input type="text" id="cinp" placeholder="Ask about menus, packages..." maxlength="500" aria-label="Your catering question"><button aria-label="Send question" class="csnd" data-send-chat>➤</button></div>
+    <div class="cinr"><input type="text" id="cinp" placeholder="Ask about your event" maxlength="500" aria-label="Your catering question"><button aria-label="Send question" class="csnd" data-send-chat>Send</button></div>
   </div>
 </div>
 <!-- NAV -->
 <!-- SCROLL PROGRESS -->
-<div id="scrollProg"></div>
 
 <nav id="nav" aria-label="Main navigation">
-  <div class="nlogo">
-    <svg class="nsvg" viewBox="0 0 88 30" overflow="visible"><defs><filter id="gf"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><text class="nrtc nrtc-anim" x="3" y="24">RTC</text></svg>
-    <span class="ntag">Rocco's The Catering · Since 2014</span>
-  </div>
+  <a class="nlogo" href="#hero" aria-label="Rocco’s The Catering Since 2014 (RTC)">
+    <div class="name-fold" aria-hidden="true">
+      <div class="fold-face"><div class="fold-line"><span>Rocco’s The Catering</span><span data-name="Rocco’s The Catering"></span></div></div>
+      <div class="fold-face"><div class="fold-line"><span data-name="Rocco’s The Catering"></span><span data-name="Rocco’s The Catering"></span></div></div>
+    </div>
+    <span class="ntag">Since 2014</span>
+  </a>
   <ul class="nlinks"><li><a href="#about">About</a></li><li><a href="#events">Events</a></li><li><a href="#packages">Packages</a></li><li><a href="#menu">Menu</a></li><li><a href="#tasting">Tasting</a></li><li><a href="#inquiry" class="ncta">Book Now</a></li></ul>
   <div style="display:flex;align-items:center;gap:.75rem"><button class="burg" id="burg" type="button" aria-controls="mm" aria-expanded="false" aria-label="Navigation menu" data-toggle-menu><span></span><span></span><span></span></button></div>
 </nav>
@@ -148,7 +160,7 @@
   <a href="#menu" data-close-menu>Menu</a>
   <a href="#tasting" data-close-menu>Tasting</a>
 
-  <a href="#inquiry" data-close-menu style="color:var(--gold)">Book Now ✦</a>
+  <a href="#inquiry" data-close-menu style="color:var(--gold)">Book Now</a>
 </nav>
 <!-- Homepage photographs via Pexels: Matheus Bertelli (17001832), Jonathan Borba (12846017), Aayush Rawat (8414639), Jack Baghel (20422129), Jahra Tasfia Reza (39959160). -->
 <main id="main-content">
@@ -158,14 +170,15 @@
     <h1 id="hero-title">A feast for <em>every occasion.</em></h1>
     <p class="hero-intro">From intimate gatherings to grand weddings, explore vegetarian menus and live food counters for your celebration in Gujarat and across India.</p>
     <div class="hero-actions">
-      <a href="#inquiry" class="hero-primary">Plan your event <span aria-hidden="true">→</span></a>
-      <a href="#menu">Explore the menu <span aria-hidden="true">↓</span></a>
+      <a href="#inquiry" class="hero-primary">Book your event</a>
+      <a href="#menu">Explore the menu</a>
     </div>
   </div>
+  <div class="embers" aria-hidden="true"></div>
   <div class="hero-media" aria-hidden="true">
-    <img class="hero-photo active" src="images/photographs/dessert-table.webp" srcset="images/photographs/dessert-table.webp 800w, images/photographs/dessert-table-wide.webp 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="">
-    <img class="hero-photo" data-srcset="images/photographs/paneer-tikka.webp 800w, images/photographs/paneer-tikka-wide.webp 1600w" sizes="100vw" alt="">
-    <img class="hero-photo" data-srcset="images/photographs/saffron-rasgulla.webp 800w, images/photographs/saffron-rasgulla-wide.webp 1600w" sizes="100vw" alt="">
+    <picture><source media="(max-width: 600px)" type="image/avif" srcset="images/photographs/dessert-table-mobile.avif"><source type="image/avif" srcset="images/photographs/dessert-table.avif 800w, images/photographs/dessert-table-wide.avif 1600w" sizes="100vw"><img class="hero-photo active" src="images/photographs/dessert-table.webp" srcset="images/photographs/dessert-table.webp 800w, images/photographs/dessert-table-wide.webp 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt=""></picture>
+    <img class="hero-photo" data-mobile="images/photographs/paneer-tikka.avif" data-srcset="images/photographs/paneer-tikka.webp 800w, images/photographs/paneer-tikka-wide.webp 1600w" sizes="100vw" alt="">
+    <img class="hero-photo" data-mobile="images/photographs/saffron-rasgulla-mobile.avif" data-srcset="images/photographs/saffron-rasgulla.webp 800w, images/photographs/saffron-rasgulla-wide.webp 1600w" sizes="100vw" alt="">
   </div>
 
 
@@ -179,17 +192,16 @@
   <div class="aout">
     <div class="alft">
       <div class="ais">
-        <div class="ai ac" id="ai0"><img data-photo="images/photographs/garden-reception.webp" alt="A garden reception table set with flowers and glassware" width="800" height="450" loading="lazy" decoding="async"><div class="ail">Garden reception</div></div>
-        <div class="ai" id="ai1"><img data-photo="images/photographs/paneer-tikka.webp" alt="Paneer tikka skewers with grilled peppers and chutney" width="800" height="450" loading="lazy" decoding="async"><div class="ail">Paneer tikka</div></div>
-        <div class="ai" id="ai2"><img data-photo="images/photographs/plated-dosa.webp" alt="Crisp dosa served with chutneys and sambar" width="800" height="450" loading="lazy" decoding="async"><div class="ail">Dosa and chutneys</div></div>
-        <div class="ai" id="ai3"><img data-photo="images/photographs/saffron-rasgulla.webp" alt="Saffron-garnished rasgullas on an earthenware plate" width="800" height="450" loading="lazy" decoding="async"><div class="ail">Saffron rasgulla</div></div>
+        <a href="#our-story" class="ai ac" id="ai0"><img data-photo="images/photographs/garden-reception.webp" alt="A garden reception table set with flowers and glassware" width="800" height="450" loading="lazy" decoding="async"><div class="ail">Garden reception</div></a>
+        <a href="#vegetarian-menu" class="ai" id="ai1"><img data-photo="images/photographs/paneer-tikka.webp" alt="Paneer tikka skewers with grilled peppers and chutney" width="800" height="450" loading="lazy" decoding="async"><div class="ail">Paneer tikka</div></a>
+        <a href="#live-experience" class="ai" id="ai2"><img data-photo="images/photographs/plated-dosa.webp" alt="Crisp dosa served with chutneys and sambar" width="800" height="450" loading="lazy" decoding="async"><div class="ail">Dosa and chutneys</div></a>
       </div>
     </div>
     <div class="argt">
-      <div class="ap" data-img="0"><img data-photo="images/photographs/garden-reception.webp" alt="A garden reception table set with flowers and glassware" width="800" height="450" loading="lazy" decoding="async"><div><span class="ey">Our Story</span><h2>From Passion to <em class="gt" style="font-style:normal">Perfection</em></h2><div class="dl" style="margin:0 0 1.3rem"></div><p>RTC – Rocco's The Catering has catered events across India since 2014. Our founder has 16+ years of hospitality experience, including work before RTC began.</p><p>We have proudly served <strong style="color:var(--gold)">1900+ events</strong> — from intimate family gatherings to grand celebrations hosting thousands of guests.</p><div class="vb" style="margin:1.2rem 0"><div class="vdot"></div>100% Pure Vegetarian — Always</div><a href="#inquiry" class="bg" style="margin-top:.5rem">Plan Your Event ✦</a></div></div>
-      <div class="ap" data-img="1"><img data-photo="images/photographs/paneer-tikka.webp" alt="Paneer tikka skewers with grilled peppers and chutney" width="800" height="450" loading="lazy" decoding="async"><div><span class="ey">Crafted with Love</span><h2>700+ <em class="gt" style="font-style:normal">Vegetarian</em> Masterpieces</h2><div class="dl" style="margin:0 0 1.3rem"></div><p>With a curated collection of 700+ vegetarian delicacies, every dish is prepared with precision, authenticity, and creativity.</p><p>From North Indian to Gujarati, Rajasthani to South Indian, Continental to Chinese — all cuisines, all 100% pure vegetarian.</p><a href="#menu" class="bg" style="margin-top:1rem">Explore Menu ✦</a></div></div>
-      <div class="ap" data-img="2"><img data-photo="images/photographs/plated-dosa.webp" alt="Crisp dosa served with chutneys and sambar" width="800" height="450" loading="lazy" decoding="async"><div><span class="ey">Live Experience</span><h2><em class="gt" style="font-style:normal">Speciality</em> Live Counters</h2><div class="dl" style="margin:0 0 1.3rem"></div><p>Watch expert chefs create magic live at your event. Our interactive live counters transform your catering into pure entertainment.</p><p>Italian, Chinese, Mexican, BBQ, Jalebi, Chaat and more — your guests will love the live action!</p><a href="#live" class="bg" style="margin-top:1rem">See Live Counters ✦</a></div></div>
-      <div class="ap" data-img="3"><div><span class="ey">Our Numbers</span><h2>RTC in <em class="gt" style="font-style:normal">Numbers</em></h2><div class="dl" style="margin:0 0 1.3rem"></div><div class="anu stg"><div class="abox"><span class="abn">16+</span><span class="abl">Years in hospitality · Founder</span></div><div class="abox"><span class="abn">1900+</span><span class="abl">Events Delivered</span></div><div class="abox"><span class="abn">700+</span><span class="abl">Veg Menu Items</span></div><div class="abox"><span class="abn">670K+</span><span class="abl">Guests Served</span></div></div><a href="#inquiry" class="bg" style="margin-top:1.5rem">Book Free Tasting ✦</a></div></div>
+      <div class="ap" id="our-story" data-img="0"><div><span class="ey">Our Story</span><h2>From Passion to <em class="gt" style="font-style:normal">Perfection</em></h2><div class="dl" style="margin:0 0 1.3rem"></div><p>RTC – Rocco's The Catering has catered events across India since 2014. Our founder has 16+ years of hospitality experience, including work before RTC began.</p><p>We have proudly served <strong style="color:var(--gold)">1900+ events</strong> — from intimate family gatherings to grand celebrations hosting thousands of guests.</p><div class="vb" style="margin:1.2rem 0"><div class="vdot"></div>100% Pure Vegetarian — Always</div><a href="#inquiry" class="bg" style="margin-top:.5rem">Book your event</a></div></div>
+      <div class="ap" id="vegetarian-menu" data-img="1"><div><span class="ey">Crafted with Love</span><h2>700+ <em class="gt" style="font-style:normal">Vegetarian</em> Masterpieces</h2><div class="dl" style="margin:0 0 1.3rem"></div><p>With a curated collection of 700+ vegetarian delicacies, every dish is prepared with precision, authenticity, and creativity.</p><p>From North Indian to Gujarati, Rajasthani to South Indian, Continental to Chinese — all cuisines, all 100% pure vegetarian.</p><a href="#menu" class="bg" style="margin-top:1rem">Explore Menu</a></div></div>
+      <div class="ap" id="live-experience" data-img="2"><div><span class="ey">Live Experience</span><h2><em class="gt" style="font-style:normal">Speciality</em> Live Counters</h2><div class="dl" style="margin:0 0 1.3rem"></div><p>Watch expert chefs create magic live at your event. Our interactive live counters transform your catering into pure entertainment.</p><p>Italian, Chinese, Mexican, BBQ, Jalebi, Chaat and more — your guests will love the live action!</p><a href="#live" class="bg" style="margin-top:1rem">See Live Counters</a></div></div>
+      <div class="ap" data-img="3"><div><span class="ey">Our Numbers</span><h2>RTC in <em class="gt" style="font-style:normal">Numbers</em></h2><div class="dl" style="margin:0 0 1.3rem"></div><div class="anu stg"><div class="abox"><span class="abn">16+</span><span class="abl">Years in hospitality · Founder</span></div><div class="abox"><span class="abn">1900+</span><span class="abl">Events Delivered</span></div><div class="abox"><span class="abn">700+</span><span class="abl">Veg Menu Items</span></div><div class="abox"><span class="abn">670K+</span><span class="abl">Guests Served</span></div></div><a href="#inquiry" class="bg" data-request-tasting style="margin-top:1.5rem">Book Free Tasting <span aria-hidden="true">✦</span></a></div></div>
     </div>
   </div>
 </section>
@@ -208,13 +220,13 @@
 <section id="events" class="sec">
   <div class="wrap">
     <div class="tc rv" style="margin-bottom:3.5rem"><span class="ey">We Cater For</span><h2 class="hd">Every <span class="np">Occasion</span>,<br>Every Celebration</h2><div class="dl"></div></div>
-<p class="card-hint">Select an occasion to see what’s included.</p>    <div class="eg stg">
-      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/grand-wedding-reception.webp" width="506" height="506" loading="lazy" decoding="async" alt="Floral wedding reception setting"><span class="fct">Personal</span><div class="fcn">Weddings &amp; Celebrations</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Grand weddings, engagements, anniversaries</p><span class="fch">View details →</span></div><div class="fb"><div class="fbt">Wedding Specialities</div><ul class="fbl"><li>Grand Multi-Day Weddings</li><li>Engagement Ceremonies</li><li>Anniversary Celebrations</li><li>Birthday &amp; Baby Showers</li><li>Housewarming Parties</li></ul></div></div></div>
-      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/royal-thali-setup.webp" width="506" height="506" loading="lazy" decoding="async" alt="Traditional vegetarian thali for a celebration"><span class="fct">Religious</span><div class="fcn">Religious &amp; Cultural</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Pooja, festivals, navratri events</p><span class="fch">View details →</span></div><div class="fb"><div class="fbt">Religious Events</div><ul class="fbl"><li>Pooja &amp; Havan Ceremonies</li><li>Navratri Celebrations</li><li>Diwali Gatherings</li><li>Cultural Programs</li><li>Community Events</li></ul></div></div></div>
-      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/conference-catering.webp" width="506" height="506" loading="lazy" decoding="async" alt="Catering setup for a business conference"><span class="fct">Corporate</span><div class="fcn">Corporate &amp; Professional</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Launches, conferences, award nights</p><span class="fch">View details →</span></div><div class="fb"><div class="fbt">Corporate Events</div><ul class="fbl"><li>Product Launch Events</li><li>Conferences &amp; Seminars</li><li>Award Ceremonies</li><li>Corporate Retreats</li><li>Team Offsites</li></ul></div></div></div>
-      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/awards-night-catering.webp" width="506" height="506" loading="lazy" decoding="async" alt="Evening awards banquet"><span class="fct">Social</span><div class="fcn">Social &amp; Entertainment</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Concerts, fashion shows, exhibitions</p><span class="fch">View details →</span></div><div class="fb"><div class="fbt">Entertainment</div><ul class="fbl"><li>Concerts &amp; Music Events</li><li>Fashion Shows</li><li>Art Exhibitions</li><li>Film Screenings</li><li>Brand Activations</li></ul></div></div></div>
-      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/grand-veg-spread.webp" width="506" height="506" loading="lazy" decoding="async" alt="Large vegetarian buffet for a community gathering"><span class="fct">Public</span><div class="fcn">Public &amp; Community</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Rallies, food festivals, marathons</p><span class="fch">View details →</span></div><div class="fb"><div class="fbt">Public Events</div><ul class="fbl"><li>Political Rallies</li><li>Food Festivals</li><li>Street Fairs</li><li>Sports Tournaments</li><li>NGO Gatherings</li></ul></div></div></div>
-      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/product-launch-event.webp" width="506" height="506" loading="lazy" decoding="async" alt="Refreshments at a product launch"><span class="fct">Modern</span><div class="fcn">Digital &amp; Modern Events</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Pop-ups, influencer meets</p><span class="fch">View details →</span></div><div class="fb"><div class="fbt">Modern Events</div><ul class="fbl"><li>Pop-up Events</li><li>Brand Activations</li><li>Influencer Gatherings</li><li>Social Media Events</li><li>Product Demos</li></ul></div></div></div>
+<p class="card-hint">Select a card for details. Swipe or use the left and right keys to browse.</p>    <div class="eg" role="region" aria-roledescription="carousel" aria-label="Event occasions">
+      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/grand-wedding-reception.webp" width="506" height="506" loading="lazy" decoding="async" alt="Floral wedding reception setting"><span class="fct">Personal</span><div class="fcn">Weddings &amp; Celebrations</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Grand weddings, engagements, anniversaries</p><span class="fch">View details</span></div><div class="fb"><div class="fbt">Wedding Specialities</div><ul class="fbl"><li>Grand Multi-Day Weddings</li><li>Engagement Ceremonies</li><li>Anniversary Celebrations</li><li>Birthday &amp; Baby Showers</li><li>Housewarming Parties</li></ul></div></div></div>
+      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/royal-thali-setup.webp" width="506" height="506" loading="lazy" decoding="async" alt="Traditional vegetarian thali for a celebration"><span class="fct">Religious</span><div class="fcn">Religious &amp; Cultural</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Pooja, festivals, navratri events</p><span class="fch">View details</span></div><div class="fb"><div class="fbt">Religious Events</div><ul class="fbl"><li>Pooja &amp; Havan Ceremonies</li><li>Navratri Celebrations</li><li>Diwali Gatherings</li><li>Cultural Programs</li><li>Community Events</li></ul></div></div></div>
+      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/conference-catering.webp" width="506" height="506" loading="lazy" decoding="async" alt="Catering setup for a business conference"><span class="fct">Corporate</span><div class="fcn">Corporate &amp; Professional</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Launches, conferences, award nights</p><span class="fch">View details</span></div><div class="fb"><div class="fbt">Corporate Events</div><ul class="fbl"><li>Product Launch Events</li><li>Conferences &amp; Seminars</li><li>Award Ceremonies</li><li>Corporate Retreats</li><li>Team Offsites</li></ul></div></div></div>
+      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/awards-night-catering.webp" width="506" height="506" loading="lazy" decoding="async" alt="Evening awards banquet"><span class="fct">Social</span><div class="fcn">Social &amp; Entertainment</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Concerts, fashion shows, exhibitions</p><span class="fch">View details</span></div><div class="fb"><div class="fbt">Entertainment</div><ul class="fbl"><li>Concerts &amp; Music Events</li><li>Fashion Shows</li><li>Art Exhibitions</li><li>Film Screenings</li><li>Brand Activations</li></ul></div></div></div>
+      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/grand-veg-spread.webp" width="506" height="506" loading="lazy" decoding="async" alt="Large vegetarian buffet for a community gathering"><span class="fct">Public</span><div class="fcn">Public &amp; Community</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Rallies, food festivals, marathons</p><span class="fch">View details</span></div><div class="fb"><div class="fbt">Public Events</div><ul class="fbl"><li>Political Rallies</li><li>Food Festivals</li><li>Street Fairs</li><li>Sports Tournaments</li><li>NGO Gatherings</li></ul></div></div></div>
+      <div class="fc"><div class="fi"><div class="ff"><img class="occasion-photo" data-photo="images/events/product-launch-event.webp" width="506" height="506" loading="lazy" decoding="async" alt="Refreshments at a product launch"><span class="fct">Modern</span><div class="fcn">Digital &amp; Modern Events</div><p style="font-family:var(--fu);font-size:.58rem;color:var(--gr);margin-top:.5rem">Pop-ups, influencer meets</p><span class="fch">View details</span></div><div class="fb"><div class="fbt">Modern Events</div><ul class="fbl"><li>Pop-up Events</li><li>Brand Activations</li><li>Influencer Gatherings</li><li>Social Media Events</li><li>Product Demos</li></ul></div></div></div>
     </div>
   </div>
 </section>
@@ -259,12 +271,13 @@
 <section id="packages" class="sec">
   <div class="wrap">
     <div class="tc rv" style="margin-bottom:3rem"><span class="ey">Transparent Pricing</span><h2 class="hd">Choose Your <span class="gt">Perfect Package</span></h2><div class="dl"></div></div>
-    <div class="pgrid stg">
-      <div class="pkw"><div class="pkw-in"><div class="pkc" id="p0"><div class="psh"></div><span class="pkn">REGULAR</span><div class="pkp"><sup>₹</sup>899<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>2</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>2</strong> Snacks</li><li><strong>2</strong> Chaat &amp; Farsan</li><li><strong>2</strong> Salads</li><li><strong>2</strong> Curry/Baked</li><li><strong>1</strong> Dal/Kadi</li><li><strong>1</strong> Rice</li><li><strong>2</strong> Breads</li><li><strong>1</strong> Sweet + <strong>1</strong> Dessert</li></ul><button type="button" class="pkb" data-package="Regular – ₹899/plate"><em>Book Regular ✦</em></button></div></div></div>
-      <div class="pkw"><div class="pkw-in"><div class="pkc" id="p1"><div class="psh"></div><span class="pkn">SILVER</span><div class="pkp"><sup>₹</sup>1099<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>2</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>3</strong> Snacks</li><li><strong>3</strong> Chaat &amp; Farsan</li><li><strong>1</strong> Live Counter</li><li><strong>3</strong> Salads</li><li><strong>3</strong> Curry/Baked</li><li><strong>1</strong> Dal/Kadi</li><li><strong>1</strong> Rice</li><li><strong>3</strong> Breads</li><li><strong>2</strong> Sweet + <strong>1</strong> Dessert</li></ul><button type="button" class="pkb" data-package="Silver – ₹1099/plate"><em>Book Silver ✦</em></button></div></div></div>
-      <div class="pkw ft"><div class="pkw-in"><div class="pkc" id="p2" style="position:relative"><div class="psh"></div><div style="position:absolute;top:0;right:0;background:var(--gold);color:#000;font-family:var(--fu);font-size:.44rem;font-weight:700;letter-spacing:2px;padding:4px 8px;text-transform:uppercase;z-index:3">MOST POPULAR</div><span class="pkn">GOLD</span><div class="pkp"><sup>₹</sup>1299<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>2</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>3</strong> Snacks</li><li><strong>3</strong> Chaat &amp; Farsan</li><li><strong>2</strong> Live Counters</li><li><strong>4</strong> Salads</li><li><strong>4</strong> Curry/Baked</li><li><strong>1</strong> Dal/Kadi</li><li><strong>2</strong> Rice</li><li><strong>3</strong> Breads</li><li><strong>3</strong> Sweet + <strong>1</strong> Dessert</li></ul><p class="pkno">Italian · Chinese · Mexican + more</p><button type="button" class="pkb" data-package="Gold – ₹1299/plate"><em>Book Gold ✦</em></button></div></div></div>
-      <div class="pkw"><div class="pkw-in"><div class="pkc" id="p3"><div class="psh"></div><span class="pkn">DIAMOND</span><div class="pkp"><sup>₹</sup>1499<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>3</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>4</strong> Snacks</li><li><strong>4</strong> Chaat &amp; Farsan</li><li><strong>2</strong> Live Counters</li><li><strong>4</strong> Salads</li><li><strong>4</strong> Curry/Baked</li><li><strong>2</strong> Dal/Kadi</li><li><strong>2</strong> Rice</li><li><strong>4</strong> Breads</li><li><strong>3</strong> Sweet + <strong>2</strong> Dessert</li></ul><p class="pkno">Choose 2 of 12 live counter options</p><button type="button" class="pkb" data-package="Diamond – ₹1499/plate"><em>Book Diamond ✦</em></button></div></div></div>
-      <div class="pkw"><div class="pkw-in"><div class="pkc" id="p4"><div class="psh"></div><span class="pkn">PLATINUM</span><div class="pkp"><sup>₹</sup>1699<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>4</strong> Juice/Mocktails</li><li><strong>3</strong> Soups</li><li><strong>4</strong> Snacks</li><li><strong>4</strong> Chaat &amp; Farsan</li><li><strong>3</strong> Live Counters</li><li><strong>4</strong> Salads</li><li><strong>4</strong> Curry/Baked</li><li><strong>2</strong> Dal/Kadi</li><li><strong>2</strong> Rice</li><li><strong>4</strong> Breads</li><li><strong>4</strong> Sweet + <strong>2</strong> Dessert</li></ul><p class="pkno">Choose 3 of 12 live counter options · Priority Chef</p><button type="button" class="pkb" data-package="Platinum – ₹1699/plate"><em>Book Platinum ✦</em></button></div></div></div>
+    <div class="package-picker" role="group" aria-label="Choose a package to view"></div>
+    <div class="pgrid stg" role="region" aria-roledescription="carousel" aria-label="Catering packages">
+      <div class="pkw"><div class="pkw-in"><div class="package-turn"><div class="pkc" id="p0"><div class="psh"></div><span class="pkn">REGULAR</span><div class="pkp"><sup>₹</sup>899<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>2</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>2</strong> Snacks</li><li><strong>2</strong> Chaat &amp; Farsan</li><li><strong>2</strong> Salads</li><li><strong>2</strong> Curry/Baked</li><li><strong>1</strong> Dal/Kadi</li><li><strong>1</strong> Rice</li><li><strong>2</strong> Breads</li><li><strong>1</strong> Sweet + <strong>1</strong> Dessert</li></ul><button type="button" class="estimate-show">Estimate total</button></div><div class="pkg-estimate" inert></div></div><button type="button" class="pkb" data-package="Regular – ₹899/plate"><em>Book Regular</em></button></div></div>
+      <div class="pkw"><div class="pkw-in"><div class="package-turn"><div class="pkc" id="p1"><div class="psh"></div><span class="pkn">SILVER</span><div class="pkp"><sup>₹</sup>1099<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>2</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>3</strong> Snacks</li><li><strong>3</strong> Chaat &amp; Farsan</li><li><strong>1</strong> Live Counter</li><li><strong>3</strong> Salads</li><li><strong>3</strong> Curry/Baked</li><li><strong>1</strong> Dal/Kadi</li><li><strong>1</strong> Rice</li><li><strong>3</strong> Breads</li><li><strong>2</strong> Sweet + <strong>1</strong> Dessert</li></ul><button type="button" class="estimate-show">Estimate total</button></div><div class="pkg-estimate" inert></div></div><button type="button" class="pkb" data-package="Silver – ₹1099/plate"><em>Book Silver</em></button></div></div>
+      <div class="pkw ft"><div class="pkw-in"><div class="package-turn"><div class="pkc" id="p2" style="position:relative"><div class="psh"></div><div style="position:absolute;top:0;right:0;background:var(--gold);color:#000;font-family:var(--fu);font-size:.44rem;font-weight:700;letter-spacing:2px;padding:4px 8px;text-transform:uppercase;z-index:3">MOST POPULAR</div><span class="pkn">GOLD</span><div class="pkp"><sup>₹</sup>1299<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>2</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>3</strong> Snacks</li><li><strong>3</strong> Chaat &amp; Farsan</li><li><strong>2</strong> Live Counters</li><li><strong>4</strong> Salads</li><li><strong>4</strong> Curry/Baked</li><li><strong>1</strong> Dal/Kadi</li><li><strong>2</strong> Rice</li><li><strong>3</strong> Breads</li><li><strong>3</strong> Sweet + <strong>1</strong> Dessert</li></ul><p class="pkno">Italian · Chinese · Mexican + more</p><button type="button" class="estimate-show">Estimate total</button></div><div class="pkg-estimate" inert></div></div><button type="button" class="pkb" data-package="Gold – ₹1299/plate"><em>Book Gold</em></button></div></div>
+      <div class="pkw"><div class="pkw-in"><div class="package-turn"><div class="pkc" id="p3"><div class="psh"></div><span class="pkn">DIAMOND</span><div class="pkp"><sup>₹</sup>1499<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>3</strong> Juice/Mocktails</li><li><strong>2</strong> Soups</li><li><strong>4</strong> Snacks</li><li><strong>4</strong> Chaat &amp; Farsan</li><li><strong>2</strong> Live Counters</li><li><strong>4</strong> Salads</li><li><strong>4</strong> Curry/Baked</li><li><strong>2</strong> Dal/Kadi</li><li><strong>2</strong> Rice</li><li><strong>4</strong> Breads</li><li><strong>3</strong> Sweet + <strong>2</strong> Dessert</li></ul><p class="pkno">Choose 2 of 12 live counter options</p><button type="button" class="estimate-show">Estimate total</button></div><div class="pkg-estimate" inert></div></div><button type="button" class="pkb" data-package="Diamond – ₹1499/plate"><em>Book Diamond</em></button></div></div>
+      <div class="pkw"><div class="pkw-in"><div class="package-turn"><div class="pkc" id="p4"><div class="psh"></div><span class="pkn">PLATINUM</span><div class="pkp"><sup>₹</sup>1699<small>Per Plate</small></div><div class="pkd"></div><ul class="pkl"><li><strong>4</strong> Juice/Mocktails</li><li><strong>3</strong> Soups</li><li><strong>4</strong> Snacks</li><li><strong>4</strong> Chaat &amp; Farsan</li><li><strong>3</strong> Live Counters</li><li><strong>4</strong> Salads</li><li><strong>4</strong> Curry/Baked</li><li><strong>2</strong> Dal/Kadi</li><li><strong>2</strong> Rice</li><li><strong>4</strong> Breads</li><li><strong>4</strong> Sweet + <strong>2</strong> Dessert</li></ul><p class="pkno">Choose 3 of 12 live counter options · Priority Chef</p><button type="button" class="estimate-show">Estimate total</button></div><div class="pkg-estimate" inert></div></div><button type="button" class="pkb" data-package="Platinum – ₹1699/plate"><em>Book Platinum</em></button></div></div>
     </div>
 
     <div class="paired-actions rv"><a href="#inquiry" class="bg">Get custom quote</a><a href="#tasting" class="bo"><span>Book Free Tasting</span></a></div>
@@ -329,6 +342,19 @@
 <section id="live" class="sec">
   <div class="wrap">
     <div class="tc rv" style="margin-bottom:2.8rem"><span class="ey">Interactive Experience</span><h2 class="hd">Speciality <span class="np">Live</span> Counter Experiences</h2><div class="dl"></div></div>
+    <div class="counter-view" aria-label="Live counter photographs" role="group">
+      <div class="counter-frame active"><picture><source type="image/avif" media="(max-width: 960px)" srcset="images/counter-chaat.avif"><img src="images/counter-chaat.webp" alt="Papdi chaat with curd, chutneys, sev and pomegranate" width="1440" height="960" loading="lazy" decoding="async"></picture></div>
+      <div class="counter-frame">
+        <picture><source type="image/avif" srcset="images/counter-tikka.avif"><img src="images/counter-tikka.webp" alt="Paneer tikka and peppers over charcoal" width="880" height="587" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="images/counter-dosa.avif"><img src="images/counter-dosa.webp" alt="Dosas cooking on a hot tawa" width="880" height="587" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="images/counter-jalebi.avif"><img src="images/counter-jalebi.webp" alt="Fresh jalebi lifted from the kadai" width="880" height="587" loading="lazy" decoding="async"></picture>
+      </div>
+      <div class="counter-frame">
+        <picture><source type="image/avif" srcset="images/counter-noodles.avif"><img src="images/counter-noodles.webp" alt="Vegetable Hakka noodles in a wok" width="880" height="587" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="images/counter-pizza.avif"><img src="images/counter-pizza.webp" alt="Basil and mozzarella pizza at the oven" width="880" height="587" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="images/counter-pani-puri.avif"><img src="images/counter-pani-puri.webp" alt="Pani puri with mint water and tamarind chutney" width="880" height="587" loading="lazy" decoding="async"></picture>
+      </div>
+    </div>
     <div class="lg stg">
       <div class="lc"><span class="lic"><span aria-hidden="true">🍝</span></span><div class="ln">Italian Counter</div><div class="ld">Fresh pasta, pizza, bruschetta</div></div>
       <div class="lc"><span class="lic"><span aria-hidden="true">🍜</span></span><div class="ln">Chinese Wok</div><div class="ld">High-flame veg wok cooking</div></div>
@@ -354,40 +380,25 @@
 <section id="chef" class="sec kitchen-story"><div class="wrap kitchen-layout">
   <div><span class="ey">Behind the service</span><h2 class="hd">Our <span class="gt">Kitchen Team</span></h2><div class="dl"></div></div>
   <div class="kitchen-copy"><p>At RTC Catering, we believe food is the center of every celebration. Our team is committed to delivering fresh, hygienic, and delicious meals while ensuring professional service from preparation to final serving.</p><p>Every event we cater is handled with careful planning, experienced chefs, and trained staff so that hosts can focus on enjoying the occasion with their guests.</p><p class="kitchen-note">Your celebration matters, and our goal is to make the dining experience memorable for everyone attending.</p>
-  <a class="bg" href="#inquiry">Plan your event</a></div>
+  <a class="bg" href="#inquiry">Book your event</a></div>
 </div></section>
 <div class="sdiv"></div>
 
-<!-- Private tasting invitation -->
+<!-- Free tasting -->
 <section id="tasting" class="sec">
   <div class="wrap">
     <div class="tg">
-      <div class="tasting-invite">
-        <div class="invite-page" id="invite-inside">
-          <span class="invite-imprint">Rocco’s The Catering</span>
-          <h3>At the table</h3>
-          <p>Taste the dishes, discuss your guests and choose a menu for your celebration.</p>
-          <a href="#inquiry" data-request-tasting>Request a tasting <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="invite-cover" hidden aria-hidden="true">
-          <span class="invite-imprint">Rocco’s The Catering</span>
-          <img src="images/tasting-flower.webp" alt="" width="76" height="76" loading="lazy" decoding="async">
-          <strong>The tasting<br><i>invitation</i></strong>
-        </div>
-        <button type="button" class="invite-toggle" aria-controls="invite-inside" aria-expanded="false" hidden>Open invitation</button>
-      </div>
       <div class="rvr">
         <span class="ey">Risk-Free Experience</span>
         <h2 class="hd">Taste Before <span class="gt">You Decide</span></h2>
         <div class="dl" style="margin:0 0 1.3rem"></div>
         <p style="font-family:var(--fb);font-size:1rem;color:var(--wd);line-height:1.85;margin-bottom:1.8rem">Taste the dishes before you book. Our free tasting session gives you complete confidence in your event menu.</p>
-        <div class="tstp rv"><span class="tstn">01</span><div class="tstt"><h4>Book Appointment</h4><p>Contact us to schedule your free tasting session.</p></div></div>
-        <div class="tstp rv"><span class="tstn">02</span><div class="tstt"><h4>Visit &amp; Experience</h4><p>Taste from our 700+ item vegetarian menu. Customise to your preferences.</p></div></div>
-        <div class="tstp rv"><span class="tstn">03</span><div class="tstt"><h4>Book with Confidence</h4><p>Finalise your menu knowing exactly what your guests will love.</p></div></div>
+        <div class="tstp rv"><span class="tstn">01</span><div class="tstt"><h4 aria-level="3">Book Appointment</h4><p>Contact us to schedule your free tasting session.</p></div></div>
+        <div class="tstp rv"><span class="tstn">02</span><div class="tstt"><h4 aria-level="3">Visit &amp; Experience</h4><p>Taste from our 700+ item vegetarian menu. Customise to your preferences.</p></div></div>
+        <div class="tstp rv"><span class="tstn">03</span><div class="tstt"><h4 aria-level="3">Book with Confidence</h4><p>Finalise your menu knowing exactly what your guests will love.</p></div></div>
         <div style="background:rgba(212,170,80,.07);border:1px solid rgba(212,170,80,.18);padding:.85rem 1.2rem;margin:1.3rem 0;font-family:var(--fb);font-size:.9rem;color:var(--wd)"><strong style="color:var(--gold)">Available For:</strong> Weddings · Large Gatherings · Corporate<br><small style="color:var(--gr)">Prior Appointment Required</small></div>
-        <a href="#inquiry" class="bg" data-request-tasting>Book Free Tasting ✦</a>
+        <a href="#inquiry" class="bg" data-request-tasting>Book Free Tasting</a>
         <div style="margin-top:1rem;display:inline-flex;align-items:center;gap:.7rem;background:rgba(76,175,80,.1);border:1.5px solid rgba(76,175,80,.35);padding:.6rem 1.1rem;">
-          <span style="font-size:1.3rem"><span aria-hidden="true">✨</span></span>
           <div>
             <div style="font-family:var(--fu);font-size:.52rem;letter-spacing:2px;text-transform:uppercase;color:var(--grn)">Tasting Session Value</div>
             <div style="font-family:var(--fd);font-size:1.05rem;color:var(--wh);line-height:1.2">
@@ -420,7 +431,7 @@
 <!-- SIGNATURE PROMISE -->
 
 <!-- ═══ V19 SEO RICH CONTENT SECTION ═══ -->
-<p class="more-story"><a class="bg" href="about.html">More about us →</a></p>
+<p class="more-story"><a class="bg" href="about.html">More about us</a></p>
 
 <!-- INDIA MAP – MORE CITIES -->
 
@@ -436,7 +447,7 @@
       <div class="cc"><span class="cci"><span aria-hidden="true">💰</span></span><div class="ccn">Budget Tailoring</div><p class="ccd">We maximise variety and value within your specific budget</p></div>
       <div class="cc"><span class="cci"><span aria-hidden="true">🌱</span></span><div class="ccn">Jain Menus</div><p class="ccd">Complete Jain menu (no onion/garlic/roots) across all cuisines</p></div>
     </div>
-    <div class="tc rv" style="margin-top:2.5rem"><a href="#inquiry" class="bg">Build My Custom Menu ✦</a></div>
+    <div class="tc rv" style="margin-top:2.5rem"><a href="#inquiry" class="bg">Build My Custom Menu</a></div>
   </div>
 </section>
 <div class="sdiv"></div>
@@ -465,32 +476,32 @@
     </div>
     <div class="faq-list rv" id="faqList">
       <!-- MENU & FOOD -->
-      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What types of events do you cater?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">We cater all types of events — Weddings &amp; Celebrations, Religious &amp; Cultural Events, Corporate &amp; Professional Gatherings, Social &amp; Entertainment Events, Public &amp; Community Functions, and Digital &amp; Modern Events. Our team handles everything from intimate private gatherings to large-scale national events.</div></div></div>
-      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide vegetarian and Jain food options?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. We are 100% pure vegetarian. We also offer complete Jain menus with no onion, no garlic, and no root vegetables — prepared separately in dedicated areas to maintain purity. Special dietary requirements can also be accommodated when informed in advance.</div></div></div>
-      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can we customize the menu for our event?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Absolutely. Our menus are fully customizable. You can choose dishes from our 700+ item catalogue, combine cuisines, select live counters, or create an entirely bespoke menu. Our team will help you design the perfect spread based on your guest count, event type, and preferences.</div></div></div>
-      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide live food counters?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. RTC offers Dosa, Chaat, Italian Pasta and other live counters. The number included depends on your package: Silver includes one, Gold and Diamond include two, and Platinum includes three.</div></div></div>
-      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What is the most popular menu for weddings?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Wedding clients typically choose a combination of traditional North Indian or Gujarati dishes, 2–3 live food counters (Italian, Chinese, and Chaat are fan favourites), and an elaborate dessert station. The Gold and Diamond packages are most popular for weddings, giving a perfect balance of variety and value.</div></div></div>
+      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What types of events do you cater?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">We cater all types of events — Weddings &amp; Celebrations, Religious &amp; Cultural Events, Corporate &amp; Professional Gatherings, Social &amp; Entertainment Events, Public &amp; Community Functions, and Digital &amp; Modern Events. Our team handles everything from intimate private gatherings to large-scale national events.</div></div></div>
+      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide vegetarian and Jain food options?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. We are 100% pure vegetarian. We also offer complete Jain menus with no onion, no garlic, and no root vegetables — prepared separately in dedicated areas to maintain purity. Special dietary requirements can also be accommodated when informed in advance.</div></div></div>
+      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can we customize the menu for our event?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Absolutely. Our menus are fully customizable. You can choose dishes from our 700+ item catalogue, combine cuisines, select live counters, or create an entirely bespoke menu. Our team will help you design the perfect spread based on your guest count, event type, and preferences.</div></div></div>
+      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide live food counters?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. RTC offers Dosa, Chaat, Italian Pasta and other live counters. The number included depends on your package: Silver includes one, Gold and Diamond include two, and Platinum includes three.</div></div></div>
+      <div class="faq-item" data-cat="menu"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What is the most popular menu for weddings?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Wedding clients typically choose a combination of traditional North Indian or Gujarati dishes, 2–3 live food counters (Italian, Chinese, and Chaat are fan favourites), and an elaborate dessert station. The Gold and Diamond packages are most popular for weddings, giving a perfect balance of variety and value.</div></div></div>
       <!-- BOOKING -->
-      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">How far in advance should we book?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">We recommend booking at least 2–4 weeks in advance to secure your date. For peak wedding season (October–February) and popular wedding dates, we strongly advise booking 2–3 months ahead. Once your date is confirmed with us, it is reserved exclusively for your event.</div></div></div>
-      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide tasting before booking?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes! We offer free food tasting sessions for weddings and large events. You can sample dishes from our 700+ item menu and evaluate quality before making any commitment. Tasting sessions are by prior appointment — call us at +91 98250 95714 to schedule yours.</div></div></div>
-      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">How can we book your catering service?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">You can book in three easy ways: (1) Fill out the booking inquiry form on this page, (2) Call us directly at +91 98250 95714 or +91 98980 77416, or (3) Send an inquiry via WhatsApp. Our team will contact you within 24 hours to discuss event details, menu preferences, and finalize your booking.</div></div></div>
-      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What happens after I send a booking request?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Our team reviews your request and contacts you within 24 hours. We then schedule a call or meeting to discuss your event requirements, guest count, menu preferences, and budget. Based on this, we prepare a customized menu and service plan tailored to your event — no generic proposals.</div></div></div>
-      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can you handle last-minute event bookings?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">If the date is available, we can arrange catering on short notice. However, earlier booking guarantees better preparation, full menu flexibility, and our best team allocation. For urgent bookings, call us directly for the fastest response.</div></div></div>
+      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">How far in advance should we book?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">We recommend booking at least 2–4 weeks in advance to secure your date. For peak wedding season (October–February) and popular wedding dates, we strongly advise booking 2–3 months ahead. Once your date is confirmed with us, it is reserved exclusively for your event.</div></div></div>
+      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide tasting before booking?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes! We offer free food tasting sessions for weddings and large events. You can sample dishes from our 700+ item menu and evaluate quality before making any commitment. Tasting sessions are by prior appointment — call us at +91 98250 95714 to schedule yours.</div></div></div>
+      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">How can we book your catering service?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">You can book in three easy ways: (1) Fill out the booking inquiry form on this page, (2) Call us directly at +91 98250 95714 or +91 98980 77416, or (3) Send an inquiry via WhatsApp. Our team will contact you within 24 hours to discuss event details, menu preferences, and finalize your booking.</div></div></div>
+      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What happens after I send a booking request?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Our team reviews your request and contacts you within 24 hours. We then schedule a call or meeting to discuss your event requirements, guest count, menu preferences, and budget. Based on this, we prepare a customized menu and service plan tailored to your event — no generic proposals.</div></div></div>
+      <div class="faq-item" data-cat="booking"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can you handle last-minute event bookings?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">If the date is available, we can arrange catering on short notice. However, earlier booking guarantees better preparation, full menu flexibility, and our best team allocation. For urgent bookings, call us directly for the fastest response.</div></div></div>
       <!-- PRICING -->
-      <div class="faq-item" data-cat="pricing"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What is included in your catering service?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Our standard catering service includes: Food preparation with fresh ingredients, Complete buffet setup, Professional serving staff, Basic food presentation and display, and Live counter setup (based on package). Additional services like special décor elements, extra staff, or extended service hours can be added based on your event needs.</div></div></div>
-      <div class="faq-item" data-cat="pricing"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide catering outside the city?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes! We offer PAN INDIA service. We have catered events across Gujarat, Rajasthan, Maharashtra, Delhi, and many more states. Travel and logistics arrangements may apply depending on distance. Contact us to discuss your out-of-city event — we travel wherever your celebration is.</div></div></div>
+      <div class="faq-item" data-cat="pricing"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What is included in your catering service?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Our standard catering service includes: Food preparation with fresh ingredients, Complete buffet setup, Professional serving staff, Basic food presentation and display, and Live counter setup (based on package). Additional services like special décor elements, extra staff, or extended service hours can be added based on your event needs.</div></div></div>
+      <div class="faq-item" data-cat="pricing"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide catering outside the city?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes! We offer PAN INDIA service. We have catered events across Gujarat, Rajasthan, Maharashtra, Delhi, and many more states. Travel and logistics arrangements may apply depending on distance. Contact us to discuss your out-of-city event — we travel wherever your celebration is.</div></div></div>
       <!-- EVENT SIZE -->
-      <div class="faq-item" data-cat="size"><div class="faq-q" data-toggle-faq><span class="faq-q-text">How many guests can you serve?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">We comfortably cater events ranging from 50 to 5000+ guests. With proper planning and staff allocation, we have successfully managed events with 5000+ guests. Our team scales operations based on your requirements to ensure consistent quality regardless of event size.</div></div></div>
-      <div class="faq-item" data-cat="size"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What happens if guest count changes?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">We can adjust the food quantity if the guest count changes, provided we are informed at least 48 hours before the event. We understand that guest lists change — our flexible approach ensures you never run short or waste excess food.</div></div></div>
-      <div class="faq-item" data-cat="size"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can you manage very large guest events smoothly?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. RTC has catered 1900+ events, including large gatherings. We cook in controlled batches, deploy trained chefs and supervisors on-site, and have robust logistics in place to maintain food quality and service consistency across thousands of guests.</div></div></div>
+      <div class="faq-item" data-cat="size"><div class="faq-q" data-toggle-faq><span class="faq-q-text">How many guests can you serve?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">We comfortably cater events ranging from 50 to 5000+ guests. With proper planning and staff allocation, we have successfully managed events with 5000+ guests. Our team scales operations based on your requirements to ensure consistent quality regardless of event size.</div></div></div>
+      <div class="faq-item" data-cat="size"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What happens if guest count changes?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">We can adjust the food quantity if the guest count changes, provided we are informed at least 48 hours before the event. We understand that guest lists change — our flexible approach ensures you never run short or waste excess food.</div></div></div>
+      <div class="faq-item" data-cat="size"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can you manage very large guest events smoothly?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. RTC has catered 1900+ events, including large gatherings. We cook in controlled batches, deploy trained chefs and supervisors on-site, and have robust logistics in place to maintain food quality and service consistency across thousands of guests.</div></div></div>
       <!-- SERVICE -->
-      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide staff and serving arrangements?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. Our complete catering service includes professional chefs, trained serving staff, and full buffet setup management. We handle everything from food station arrangement to guest-facing service — so you can relax and enjoy your own event.</div></div></div>
-      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What safety and hygiene standards do you follow?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">We maintain strict food hygiene standards throughout. This includes using fresh ingredients sourced daily, professional kitchen equipment, sanitary food handling practices, and regular quality checks. All our chefs follow food safety protocols to ensure every dish served is safe, fresh, and delicious.</div></div></div>
-      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Why do most clients choose RTC for their events?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Clients choose RTC for consistent food quality, reliable service staff, and flexible menu customization. Our focus is not just food quantity but taste, presentation, and the overall guest experience.</div></div></div>
-      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can guests with dietary restrictions be accommodated?</span><span class="faq-arr">+</span></div><div class="faq-a"><div class="faq-a-inner">Tell RTC which ingredients guests need to avoid. Before booking, ask the kitchen to confirm ingredients, preparation and possible cross-contact for each dish.</div></div></div>
+      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Do you provide staff and serving arrangements?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. Our complete catering service includes professional chefs, trained serving staff, and full buffet setup management. We handle everything from food station arrangement to guest-facing service — so you can relax and enjoy your own event.</div></div></div>
+      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">What safety and hygiene standards do you follow?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">We maintain strict food hygiene standards throughout. This includes using fresh ingredients sourced daily, professional kitchen equipment, sanitary food handling practices, and regular quality checks. All our chefs follow food safety protocols to ensure every dish served is safe, fresh, and delicious.</div></div></div>
+      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Why do most clients choose RTC for their events?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Clients choose RTC for consistent food quality, reliable service staff, and flexible menu customization. Our focus is not just food quantity but taste, presentation, and the overall guest experience.</div></div></div>
+      <div class="faq-item" data-cat="service"><div class="faq-q" data-toggle-faq><span class="faq-q-text">Can guests with dietary restrictions be accommodated?</span><span class="faq-arr" aria-hidden="true">+</span></div><div class="faq-a"><div class="faq-a-inner">Tell RTC which ingredients guests need to avoid. Before booking, ask the kitchen to confirm ingredients, preparation and possible cross-contact for each dish.</div></div></div>
     </div>
     <div class="faq-cta-box rv">
-      <h4>Still have questions?</h4>
+      <h4 aria-level="3">Still have questions?</h4>
       <p>Contact our team directly or book your catering date today — we're always happy to help!</p>
       <div class="paired-actions"><a href="#inquiry" class="bg">Book your event</a><a href="tel:+919825095714" class="bo"><span><span aria-hidden="true">📞</span> Call Us Now</span></a></div>
     </div>
@@ -506,7 +517,7 @@
         <div>
           <div class="ci"><div class="cic"><span aria-hidden="true">📞</span></div><div><div class="cil">Primary</div><div class="civ"><a href="tel:+919825095714">+91 98250 95714</a></div></div></div>
           <div class="ci"><div class="cic"><span aria-hidden="true">📞</span></div><div><div class="cil">Alternate</div><div class="civ"><a href="tel:+919898077416">+91 98980 77416</a></div></div></div>
-          <div class="ci"><div class="cic"><span aria-hidden="true">💬</span></div><div><div class="cil">WhatsApp</div><div class="civ"><a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">Chat on WhatsApp →</a></div></div></div>
+          <div class="ci"><div class="cic"><span aria-hidden="true">💬</span></div><div><div class="cil">WhatsApp</div><div class="civ"><a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">Chat on WhatsApp</a></div></div></div>
         </div>
 
       </div>
@@ -521,10 +532,10 @@
             <button id="edit-inquiry" type="button">Edit details</button>
           </section>
           <form id="fInner">
-            <p class="inquiry-privacy">Preview your details on this device. Opening WhatsApp shares the draft with WhatsApp. <a href="site-information.html">Privacy &amp; booking terms</a></p>
+            <p class="inquiry-privacy">Preview your details on this device. Opening WhatsApp shares the draft with WhatsApp.</p>
             <div class="fr"><div class="fg"><label for="fN">Your Name *</label><input type="text" id="fN" required autocomplete="name" maxlength="100" placeholder="Full Name"></div><div class="fg"><label for="fP">Phone Number *</label><input type="tel" id="fP" required autocomplete="tel" maxlength="25" placeholder="+91 XXXXX XXXXX"></div></div>
-            <div class="fr"><div class="fg"><label for="fE">Email address (optional)</label><input type="email" id="fE" autocomplete="email" maxlength="254" placeholder="your@email.com"></div><div class="fg"><label for="fEv">Event Type *</label><select id="fEv" required><option value="">Select Event</option><option>Wedding</option><option>Engagement Party</option><option>Anniversary</option><option>Birthday Party</option><option>Corporate Event</option><option>Religious Ceremony</option><option>Conference</option><option>Free Tasting Request</option><option>Other</option></select></div></div>
-            <div class="fr"><div class="fg"><label for="fD">Event Date</label><input type="date" id="fD"></div><div class="fg"><label for="fTime">Time of day</label><select id="fTime"><option value="">Select a time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div></div>
+            <div class="fr"><div class="fg"><label for="fE">Email address (optional)</label><input type="email" id="fE" autocomplete="email" maxlength="254" placeholder="your@email.com"></div><div class="fg"><label for="fEv">Event Type *</label><select id="fEv" required><option value="">Choose</option><option>Wedding</option><option>Engagement Party</option><option>Anniversary</option><option>Birthday Party</option><option>Corporate Event</option><option>Religious Ceremony</option><option>Conference</option><option>Free Tasting Request</option><option>Other</option></select></div></div>
+            <div class="fr"><div class="fg"><label for="fD">Event Date</label><input type="date" id="fD"></div><div class="fg"><label for="fTime">Time of day</label><select id="fTime"><option value="">Choose</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div></div>
             <div class="fr event-location">
               <div class="fg location-field">
                 <label for="fState">Event state / UT</label>
@@ -537,10 +548,11 @@
                 <ul id="district-options" class="location-options" role="listbox" aria-label="Districts" hidden></ul>
               </div>
             </div>
-            <div class="fr"><div class="fg"><label for="fG">Expected guests *</label><input id="fG" type="number" inputmode="numeric" min="1" step="1" required placeholder="Number of guests"></div><div class="fg"><label for="fPk">Preferred Package</label><select id="fPk"><option value="">Select Package</option><option>Regular – ₹899/plate</option><option>Silver – ₹1099/plate</option><option>Gold – ₹1299/plate</option><option>Diamond – ₹1499/plate</option><option>Platinum – ₹1699/plate</option><option>Custom Package</option></select></div></div>
+            <div class="fr"><div class="fg"><label for="fG">Expected guests *</label><input id="fG" type="number" inputmode="numeric" min="1" step="1" required placeholder="Guests"></div><div class="fg"><label for="fPk">Preferred Package</label><select id="fPk"><option value="">Choose</option><option>Regular – ₹899/plate</option><option>Silver – ₹1099/plate</option><option>Gold – ₹1299/plate</option><option>Diamond – ₹1499/plate</option><option>Platinum – ₹1699/plate</option><option>Custom Package</option></select></div></div>
             <div class="fg" style="margin-bottom:1.5rem"><label for="fM">Additional Requirements</label><textarea id="fM" maxlength="1500" placeholder="Cuisine preferences, Jain menu, live counters..."></textarea></div>
 
-                        <button type="submit" class="bg" style="width:100%;text-align:center;display:block">Review WhatsApp inquiry →</button>
+            <div class="terms-row"><input type="checkbox" id="accept-terms" required autocomplete="off" aria-labelledby="terms-label"><label id="terms-label" for="accept-terms">I agree to RTC’s <a href="site-information.html" target="_blank" rel="noopener noreferrer">privacy &amp; booking terms</a>.</label></div>
+            <button type="submit" class="bg" style="width:100%;text-align:center;display:block">Review WhatsApp inquiry</button>
           </form>
         </div>
       </div>
@@ -550,9 +562,10 @@
 <div class="sdiv"></div>
 <!-- FOOTER -->
 </main>
-<section class="review-panel" id="customer-review"><h2>How was your RTC event?</h2><p>Share your experience with other hosts. Draft your review here, then copy it and publish it yourself on Google Maps.</p><label for="event-review">Your review</label><textarea id="event-review" rows="3" maxlength="2000"></textarea><div><button type="button" id="copy-review">Copy review</button> <a href="https://g.page/r/CViJvtzy96qfEAE/review" target="_blank" rel="noopener noreferrer">Write a Google review ↗</a></div><small role="status" id="copy-status"></small></section>
+<section class="review-panel" id="customer-review"><h2>How was your RTC event?</h2><p>Share your experience with other hosts. Draft your review here, then copy it and publish it yourself on Google Maps.</p><label for="event-review">Your review</label><textarea id="event-review" rows="3" maxlength="2000"></textarea><div><button type="button" id="copy-review">Copy review</button> <a href="https://g.page/r/CViJvtzy96qfEAE/review" target="_blank" rel="noopener noreferrer">Write a Google review</a></div><small role="status" id="copy-status"></small></section>
 <section id="rtc-films" class="event-films" aria-labelledby="event-films-title">
   <h2 id="event-films-title">RTC event films</h2>
+  <button type="button" class="sound-settings" aria-haspopup="dialog">Film sound</button>
   <div class="film-rail" tabindex="0" role="region" aria-label="Browse event films">
       <figure class="event-film"><video controls playsinline preload="none" data-poster="media/events/1st.webp" src="media/events/1st.mp4?v=compact" aria-label="RTC event film 1"></video><figcaption>Event film 01</figcaption></figure>
       <figure class="event-film"><video controls playsinline preload="none" data-poster="media/events/2nd.webp" src="media/events/2nd.mp4?v=compact" aria-label="RTC event film 2"></video><figcaption>Event film 02</figcaption></figure>
@@ -566,7 +579,6 @@
       <figure class="event-film"><video controls playsinline preload="none" data-poster="media/events/Video-79900.webp" src="media/events/Video-79900.mp4?v=compact" aria-label="RTC event film 10"></video><figcaption>Event film 10</figcaption></figure>
       <figure class="event-film"><video controls playsinline preload="none" data-poster="images/rtc-event-poster.webp" src="media/events/rtc-feature.mp4" aria-label="RTC catering film"></video><figcaption>RTC catering film</figcaption></figure>
   </div>
-  <div class="film-navigation"><button type="button" id="film-previous" aria-label="Previous event film">← Previous</button><button type="button" id="film-next" aria-label="Next event film">Next →</button></div>
 </section>
 <footer>
   <div class="fg2">
@@ -576,27 +588,27 @@
       <p>India's premium luxury vegetarian catering brand. Crafting unforgettable culinary experiences since 2014. 700+ handcrafted veg delicacies, 1900+ events served across India. 670K+ guests served.</p>
       <div class="fq">"We Create Flavors for You."</div>
       <div class="fsl">
-        <a href="https://www.instagram.com/rtc_since_2014" target="_blank" rel="noopener noreferrer"><span style="font-size:.95rem"><span aria-hidden="true">📸</span></span><span>Instagram</span></a>
-        <a href="https://www.youtube.com/channel/UCTbC0RsZGer1u1ktv4cC2iA" target="_blank" rel="noopener"><span style="font-size:.95rem"><span aria-hidden="true">✨</span></span><span>YouTube</span></a>
-        <a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer"><span style="font-size:.95rem"><span aria-hidden="true">💬</span></span><span>WhatsApp</span></a>
-        <a href="tel:+919825095714"><span style="font-size:.95rem"><span aria-hidden="true">✦</span></span><span>Call Us</span></a>
+        <a href="https://www.instagram.com/rtc_since_2014" target="_blank" rel="noopener noreferrer"><span>Instagram</span></a>
+        <a href="https://www.youtube.com/channel/UCTbC0RsZGer1u1ktv4cC2iA" target="_blank" rel="noopener"><span>YouTube</span></a>
+        <a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer"><span>WhatsApp</span></a>
+        <a href="tel:+919825095714"><span>Call Us</span></a>
       </div>
     </div>
-    <div class="fc2"><h4>Quick Links</h4><ul><li><a href="#about">About RTC</a></li><li><a href="#events">Events We Cater</a></li><li><a href="#packages">Packages &amp; Pricing</a></li><li><a href="#menu">Explore 700+ Menu</a></li><li><a href="#tasting">Free Food Tasting</a></li><li><a href="#inquiry">Book Now</a></li></ul></div>
-    <div class="fc2"><h4>Cuisines</h4><ul><li><a href="#menu">North Indian / Punjabi</a></li><li><a href="#menu">Gujarati Special</a></li><li><a href="#menu">Rajasthani</a></li><li><a href="#menu">South Indian</a></li><li><a href="#menu">Chinese</a></li><li><a href="#menu">Continental</a></li><li><a href="#menu">Jain Menus</a></li></ul></div>
-    <div class="fc2"><h4>Contact</h4><a href="#customer-review">Review your event</a><a href="site-information.html">Privacy &amp; booking terms</a><button type="button" class="hero-toggle" hidden>Pause homepage slideshow</button><ul><li><a href="tel:+919825095714"><span aria-hidden="true">📞</span> 98250 95714</a></li><li><a href="tel:+919898077416"><span aria-hidden="true">📞</span> 98980 77416</a></li><li><a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✨</span> WhatsApp</a></li></ul></div>
+    <div class="fc2"><h4 aria-level="3">Quick Links</h4><ul><li><a href="#about">About RTC</a></li><li><a href="#events">Events We Cater</a></li><li><a href="#packages">Packages &amp; Pricing</a></li><li><a href="#menu">Explore 700+ Menu</a></li><li><a href="#tasting">Free Food Tasting</a></li><li><a href="#inquiry">Book Now</a></li></ul></div>
+    <div class="fc2"><h4 aria-level="3">Cuisines</h4><ul><li><a href="#menu">North Indian / Punjabi</a></li><li><a href="#menu">Gujarati Special</a></li><li><a href="#menu">Rajasthani</a></li><li><a href="#menu">South Indian</a></li><li><a href="#menu">Chinese</a></li><li><a href="#menu">Continental</a></li><li><a href="#menu">Jain Menus</a></li></ul></div>
+    <div class="fc2"><h4 aria-level="3">Contact</h4><a href="#customer-review">Review your event</a><a href="site-information.html">Privacy &amp; booking terms</a><button type="button" class="hero-toggle" hidden>Pause animations</button><ul><li><a href="tel:+919825095714">98250 95714</a></li><li><a href="tel:+919898077416">98980 77416</a></li><li><a href="https://wa.me/919825095714" target="_blank" rel="noopener noreferrer">WhatsApp</a></li></ul></div>
   </div>
-  <div class="fbot"><span class="fcp"><span aria-hidden="true">©</span> <span id="copyright-year">2026</span> RTC – Rocco's The Catering. | 100% Pure Vegetarian Since 2014</span><span class="fcp">✦ We Create Flavors for You ✦</span></div>
+  <div class="fbot"><span class="fcp"><span aria-hidden="true">©</span> <span id="copyright-year">2026</span> RTC – Rocco's The Catering. | 100% Pure Vegetarian Since 2014</span><span class="fcp">We Create Flavors for You</span></div>
 </footer>
 
 <!-- MOBILE STICKY CTA BAR -->
 <div id="mobCTA">
   <div class="mob-cta-txt">
-    <b><span aria-hidden="true">✦</span> Book Your Event</b>
+    <b>Book Your Event</b>
     Pure Veg · Jain · Pan India
   </div>
   <a href="tel:+919825095714" class="mob-cta-call"><span aria-hidden="true">📞</span> Call</a>
-  <a href="#inquiry" class="mob-cta-book">Book Now ✦</a>
+  <a href="#inquiry" class="mob-cta-book">Book Now</a>
 </div>
 
 
@@ -606,27 +618,26 @@
 
 <!-- MOBILE FLIP HINT -->
 <div id="flipHint">
-  <span class="fh-ico"><span aria-hidden="true">✨</span>↺</span>
   <div class="fh-txt">Tap Cards to Flip</div>
   <div class="fh-sub">Tap any card to see what we offer</div>
 </div>
 
 <!-- CUSTOM 404 PAGE -->
 <div id="p404" role="alert">
-  <span class="p404-veg"><span aria-hidden="true">🌱</span></span>
   <div class="p404-num">404</div>
   <div class="p404-head">Oops! Even our 404 is Pure Veg</div>
   <p class="p404-sub">The page you're looking for must have been eaten. But our food is always fresh — let us serve you something better!</p>
   <div class="p404-btns">
-    <a href="javascript:history.back()" class="bg">← Go Back</a>
-    <a href="#hero" class="bo" data-close-404><span><span aria-hidden="true">🏠</span> Home</span></a>
+    <button type="button" class="bg" data-back-404>Go Back</button>
+    <a href="#hero" class="bo" data-close-404><span>Home</span></a>
   </div>
 </div>
 
 
-<script src="site.js?v=tasting1" defer></script>
-<script src="catering-assistant.js?v=privacy2" defer></script>
-<script src="hero-film.js?v=privacy2" defer></script>
+<script src="site.js?v=rtc6" defer></script>
+<script src="catering-assistant.js?v=rtc6" defer></script>
+<script src="hero-film.js?v=rtc6" defer></script>
+<script src="celebration.js?v=rtc6" defer></script>
 <script src="event-locations.js?v=20261205" defer fetchpriority="low"></script>
 </body>
 </html>

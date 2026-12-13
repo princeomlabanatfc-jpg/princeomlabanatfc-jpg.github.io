@@ -126,16 +126,29 @@
   const labels={menu:'Explore the menu',inquiry:'Contact RTC',packages:'View packages',live:'Explore live counters',faq:'Read the FAQ',tasting:'View tasting details'};
   function message(body,user,section) {
     const row=document.createElement('div');row.className='cm '+(user?'usr':'bot');
-    const bubble=document.createElement('div');bubble.className='cmb';bubble.textContent=body;
+    const bubble=document.createElement('div');
+    bubble.className='cmb';
+    if(!user && section==='packages' && body.includes('₹') && body.includes('\n\n')){
+      for (const line of body.split('\n\n')) {
+        const item=document.createElement('div');
+        item.className='chat-price';
+        item.textContent=line;
+        bubble.append(item);
+      }
+    } else bubble.textContent=body;
     if(section){const a=document.createElement('a');a.href='#'+section;a.textContent=labels[section];a.addEventListener('click',()=>open(false,false));bubble.append(a);}
     row.append(bubble);log.append(row);
     while(log.children.length>60)log.firstElementChild.remove();
-    log.scrollTop=log.scrollHeight;
+    log.scrollTop=Math.min(log.scrollHeight, row.offsetTop - log.offsetTop);
   }
   function open(value,focus=true) {
     box.classList.toggle('op',value);box.inert=!value;opener.setAttribute('aria-expanded',String(value));
     if(value && !log.children.length)message('Namaste! Ask me about a dish, a tasting appointment or a package for your guest count.',false);
-    if(focus)(value?input:opener).focus({preventScroll:true});
+    if (focus) {
+      const focusTarget=value ? (matchMedia('(pointer:coarse)').matches ? box.querySelector('.chat-close') : input) : opener;
+      focusTarget.focus({preventScroll:true});
+    }
+    if (value) log.scrollTop=log.scrollHeight;
   }
   function ask(value) {
     const query=value.trim().slice(0,500);if(!query)return;

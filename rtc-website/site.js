@@ -1,19 +1,5 @@
 document.getElementById('copyright-year').textContent = new Date().getFullYear();
 
-/* ═══ SHOW SCROLL ARROW ON MOBILE ═══ */
-(function(){
-  function checkArrow(){
-    var arrow=document.getElementById('lsScrollArrow');
-    if(!arrow)return;
-    if(window.innerWidth<=640){arrow.classList.add('show');}
-    else{arrow.classList.remove('show');}
-  }
-  checkArrow();
-  window.addEventListener('resize',checkArrow);
-})();
-
-
-
 
 'use strict';
 /* ═══════════════════════════════════════
@@ -37,6 +23,7 @@ const MD={
 function allItems(){return Object.values(MD).flat();}
 const dishSearch = document.getElementById('dish-search');
 let menuCategory = 'all';
+let menuReady = false;
 
 
 function renderMenu() {
@@ -59,6 +46,7 @@ function renderMenu() {
     return card;
   });
   grid.replaceChildren(...cards);
+  if (menuReady) grid.scrollLeft = 0;
   grid.dispatchEvent(new Event('menu-rendered'));
 }
 
@@ -76,25 +64,7 @@ function swTab(category, button) {
 }
 dishSearch.addEventListener('input', renderMenu);
 swTab('all', document.querySelector('#mts button'));
-
-/* ═══════════════════════════════════════
-   TYPEWRITER
-═══════════════════════════════════════ */
-const TW=['100% Pure Vegetarian · Pan India','1900+ Events · 700+ Menu Items','670K+ Guests Served · Free Tasting Available'];
-let twI=0,twC=0,twD=true;
-function startTW(){
-  const el=document.getElementById('twT');if(!el)return;
-  function tick(){
-    const l=TW[twI];
-    if(twD){if(twC<l.length){el.textContent=l.slice(0,++twC);setTimeout(tick,52);}else{twD=false;setTimeout(tick,2100);}}
-    else{if(twC>0){el.textContent=l.slice(0,--twC);setTimeout(tick,27);}else{twD=true;twI=(twI+1)%TW.length;setTimeout(tick,380);}}
-  }tick();
-}
-
-/* ═══════════════════════════════════════
-   HERO SLIDER
-═══════════════════════════════════════ */
-
+menuReady = true;
 
 /* ═══════════════════════════════════════
    CLICK RIPPLE
@@ -106,45 +76,37 @@ document.addEventListener('click',e=>{
 /* ═══════════════════════════════════════
    SCROLL
 ═══════════════════════════════════════ */
-const CIRC=2*Math.PI*22;
-window.addEventListener('scroll',()=>{
-  const pct=scrollY/(document.body.scrollHeight-innerHeight)||0;
-  const spb=document.getElementById('spb');if(spb)spb.style.width=(pct*100)+'%';
-  const nav=document.getElementById('nav');if(nav)nav.classList.toggle('sc',scrollY>50);
-
-  document.querySelectorAll('.sd').forEach(dot=>{
-    const sec=document.getElementById(dot.dataset.s);
-    if(sec){const r=sec.getBoundingClientRect();dot.classList.toggle('ac',r.top<innerHeight*.6&&r.bottom>innerHeight*.4);}
-  });
-  // Stats ring + scramble
-  const statsEl=document.getElementById('stats');
-  if(statsEl){const r=statsEl.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){statsEl.querySelectorAll('.pfg[data-p]').forEach(el=>{if(!el.dataset.done){el.dataset.done='1';const p=+el.dataset.p/100;setTimeout(()=>el.style.strokeDashoffset=CIRC*(1-p),100);}});statsEl.querySelectorAll('.stn.scr[data-t]').forEach(el=>{if(!el.dataset.done){el.dataset.done='1';scramble(el,+el.dataset.t);}});}}
-});
-
-/* NUMBER SCRAMBLE - slow version */
+const progressBar = document.getElementById('spb');
+const navBar = document.getElementById('nav');
+const sectionLinks = Array.from(document.querySelectorAll('.sd'), dot => ({
+  dot, section: document.getElementById(dot.dataset.s)
+})).filter(pair => pair.section);
+let sectionWatch;
+function watchSections() {
+  sectionWatch?.disconnect();
+  const inset = Math.round(innerHeight * .4);
+  sectionWatch = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      sectionLinks.find(pair => pair.section === entry.target).dot.classList.toggle('ac',entry.isIntersecting);
+    }
+  }, {rootMargin:'-' + inset + 'px 0px'});
+  sectionLinks.forEach(({section}) => sectionWatch.observe(section));
+}
+watchSections();
+window.addEventListener('resize',watchSections);
+function updateProgress() {
+  const limit = document.documentElement.scrollHeight - innerHeight;
+  progressBar.style.transform = 'scaleX(' + (limit > 0 ? scrollY / limit : 0) + ')';
+  navBar.classList.toggle('sc', scrollY > 50);
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
 
 /* ═══════════════════════════════════════
    REVEAL OBSERVER
 ═══════════════════════════════════════ */
 const ro=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');ro.unobserve(e.target);}});},{threshold:.08});
 document.querySelectorAll('.rv,.rvl,.rvr,.stg').forEach(el=>ro.observe(el));
-
-/* ═══════════════════════════════════════
-   3D TILT PACKAGES
-═══════════════════════════════════════ */
-
-/* ═══════════════════════════════════════
-   WHY RTC AUTO-SLIDE
-═══════════════════════════════════════ */
-
-/* ═══════════════════════════════════════
-   TASTING SLIDESHOW
-═══════════════════════════════════════ */
-
-/* ═══════════════════════════════════════
-   GALLERY FILTER
-═══════════════════════════════════════ */
-
 
 /* ═══════════════════════════════════════
    NAV / MOBILE / THEME
@@ -262,19 +224,6 @@ function editInquiry() {
   document.getElementById('fN').focus();
 }
 document.getElementById('edit-inquiry').addEventListener('click', editInquiry);
-const invitation = document.querySelector('.tasting-invite');
-const inviteToggle = invitation.querySelector('.invite-toggle');
-const inviteInside = document.getElementById('invite-inside');
-inviteInside.inert = true;
-invitation.querySelector('.invite-cover').hidden = false;
-inviteToggle.hidden = false;
-inviteToggle.addEventListener('click', () => {
-  const open = invitation.classList.toggle('is-open');
-  inviteToggle.setAttribute('aria-expanded', String(open));
-  inviteToggle.textContent = open ? 'Close invitation' : 'Open invitation';
-  inviteInside.inert = !open;
-  if (open) inviteInside.querySelector('a').focus({preventScroll:true});
-});
 document.querySelectorAll('[data-request-tasting]').forEach(link => {
   link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -290,39 +239,38 @@ window.addEventListener('pagehide', () => {
   inquiryForm.reset();
 });
 
-function selPkg(pkg){if(inquiryForm.hidden) editInquiry();const el=document.getElementById('fPk');if(el)el.value=pkg;document.getElementById('inquiry').scrollIntoView({behavior:'smooth'});showToast(`${pkg.split(' ')[0]} package selected! ✦`);}
+function selPkg(pkg){if(inquiryForm.hidden) editInquiry();const el=document.getElementById('fPk');if(el)el.value=pkg;document.getElementById('inquiry').scrollIntoView({behavior:'smooth'});showToast(`${pkg.split(' ')[0]} package selected.`);}
 
 
-
-/* ═══════════════════════════════════════
-   MAGNETIC BUTTONS
-════════════════════════════
-/* FIX 11: EMOJI CYCLING IN EVENTS */
-(function(){
-  const wraps=document.querySelectorAll('.fci-wrap[data-emojis]');
-  wraps.forEach(w=>{
-    try{
-      const emojis=JSON.parse(w.dataset.emojis);let idx=0;
-      setInterval(()=>{idx=(idx+1)%emojis.length;w.textContent=emojis[idx];},1800);
-    }catch(e){}
-  });
-})();
-
-/* FIX 8b: SLOW SCRAMBLE – longer duration */
-function scramble(el,target){
-  let f=0;const frames=110;
-  const iv=setInterval(()=>{
-    f++;
-    if(f<frames){el.textContent=Math.floor((f/frames)*target);}
-    else{el.textContent=target;clearInterval(iv);}
-  },28);
-}
+// Count up once, with complete values immediately available to reduced-motion visitors.
+const numbers = document.querySelectorAll('#stats [data-t]');
+const countObserver = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  countObserver.disconnect();
+  const started = performance.now();
+  function tick(now) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('motion-paused');
+    const progress = still ? 1 : Math.min(1, Math.max(0, (now - started) / 1100));
+    for (const number of numbers) {
+      const value = Math.round(Number(number.dataset.t) * (1 - (1 - progress) ** 3));
+      number.textContent = value.toLocaleString('en-IN') + '+';
+    }
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+});
+countObserver.observe(document.getElementById('stats'));
 
 /* FAQ ACCORDION */
 function setFAQOpen(item, open) {
   item.classList.toggle('open', open);
   item.querySelector('.faq-q').setAttribute('aria-expanded', String(open));
-  item.querySelector('.faq-a').inert = !open;
+  const question = item.querySelector('.faq-q');
+  const answer = document.getElementById(question.getAttribute('aria-controls'));
+  answer.inert = !open;
+  answer.hidden = !open;
+  if (open) question.scrollIntoView({block:'nearest',inline:'center',
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 function toggleFAQ(btn) {
   const item = btn.parentElement;
@@ -331,6 +279,8 @@ function toggleFAQ(btn) {
   if (previous !== item) setFAQOpen(item, true);
 }
 function filterFAQ(cat,btn){
+  document.getElementById('faqList').scrollLeft = 0;
+  document.querySelectorAll('.faqc').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
   document.querySelectorAll('.faqc').forEach(b=>b.classList.remove('ac'));btn.classList.add('ac');
   document.querySelectorAll('.faq-item').forEach(item=>{
     if(cat==='all'||item.dataset.cat===cat)item.classList.remove('faq-hidden');
@@ -338,53 +288,11 @@ function filterFAQ(cat,btn){
     if (item.classList.contains('open')) setFAQOpen(item, false);
   });
 }
-/* MAGNETIC BUTTONS */
-document.querySelectorAll('.bg,.bo').forEach(btn=>{
-  btn.addEventListener('mousemove',e=>{
-    const r=btn.getBoundingClientRect();
-    const x=(e.clientX-r.left-r.width/2)*.25;
-    const y=(e.clientY-r.top-r.height/2)*.25;
-    btn.style.transform=`translate(${x}px,${y}px)`;
-  });
-  btn.addEventListener('mouseleave',()=>btn.style.transform='');
-});
 
-/* PACKAGE HOVER MOUSE SPOTLIGHT */
-
-/* STATS SCRAMBLE – fix scroll trigger */
-(function(){
-  const CIRC=2*Math.PI*22;
-  window.addEventListener('scroll',()=>{
-    const statsEl=document.getElementById('stats');
-    if(statsEl){
-      const r=statsEl.getBoundingClientRect();
-      if(r.top<innerHeight&&r.bottom>0){
-        statsEl.querySelectorAll('.pfg[data-p]').forEach(el=>{
-          if(!el.dataset.done){el.dataset.done='1';const p=+el.dataset.p/100;setTimeout(()=>el.style.strokeDashoffset=CIRC*(1-p),100);}
-        });
-        statsEl.querySelectorAll('.stn.scr[data-t]').forEach(el=>{
-          if(!el.dataset.done){el.dataset.done='1';scramble(el,+el.dataset.t);}
-        });
-      }
-    }
-  });
-})();
 
 /* ═══════════════════════════════════════════════
    V21 — COMPLETE JS UPGRADE
 ═══════════════════════════════════════════════ */
-
-/* ── SCROLL PROGRESS BAR ── */
-(function(){
-  var bar=document.getElementById('scrollProg');
-  if(!bar)return;
-  window.addEventListener('scroll',function(){
-    var h=document.documentElement,b=document.body;
-    var st=h.scrollTop||b.scrollTop;
-    var sh=(h.scrollHeight||b.scrollHeight)-h.clientHeight;
-    bar.style.width=(sh>0?(st/sh*100):0)+'%';
-  },{passive:true});
-})();
 
 /* ── INTERSECTION OBSERVER — section reveal + shimmer + line draw ── */
 (function(){
@@ -455,4 +363,8 @@ document.querySelectorAll('[data-menu-category]').forEach(el => el.addEventListe
 document.querySelectorAll('[data-faq-category]').forEach(el => el.addEventListener('click', () => filterFAQ(el.dataset.faqCategory, el)));
 document.querySelectorAll('[data-toggle-faq]').forEach(el => el.addEventListener('click', () => toggleFAQ(el)));
 document.querySelectorAll('[data-package]').forEach(el => el.addEventListener('click', () => selPkg(el.dataset.package)));
+document.querySelector('[data-back-404]')?.addEventListener('click', () => {
+  if (history.length > 1) history.back();
+  else document.querySelector('[data-close-404]').click();
+});
 document.querySelector('[data-close-404]')?.addEventListener('click', () => document.getElementById('p404').classList.remove('show'));

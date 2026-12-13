@@ -18,66 +18,54 @@
   const toggle = document.querySelector('.hero-toggle');
   let photoIndex = 0;
   let heroVisible = false;
-  let paused = false;
   let timer;
   let revision = 0;
-
   function schedulePhoto() {
     clearTimeout(timer);
     const ticket = ++revision;
-    const still = motion.matches || navigator.connection?.saveData;
-    toggle.hidden = Boolean(still);
-    if (paused || still || !heroVisible || document.hidden) return;
-    timer = setTimeout(async () => {
-      const nextIndex = (photoIndex + 1) % photos.length;
-      const next = photos[nextIndex];
-      if (!next.srcset) next.srcset = next.dataset.srcset;
-      try { await next.decode(); } catch { return; }
-      if (ticket !== revision) return;
-      photos[photoIndex].classList.remove('active');
-      next.classList.add('active');
-      photoIndex = nextIndex;
-      schedulePhoto();
-    }, 6500);
+    toggle.hidden = motion.matches;
+    if (motion.matches || navigator.connection?.saveData || document.body.classList.contains('motion-paused') ||
+        !heroVisible || document.hidden) return;
+    timer = setTimeout(() => changePhoto(photoIndex + 1, ticket), 4600);
   }
-
+  async function changePhoto(target, ticket) {
+    const index = (target + photos.length) % photos.length;
+    const next = photos[index];
+    if (!next.srcset && !next.src) {
+      if (next.dataset.mobile && matchMedia('(max-width: 600px)').matches) {
+        next.addEventListener('error', () => { next.srcset = next.dataset.srcset; }, {once:true});
+        next.src = next.dataset.mobile;
+      } else next.srcset = next.dataset.srcset;
+    }
+    try { await next.decode(); } catch {
+      if (ticket === revision) schedulePhoto();
+      return;
+    }
+    if (ticket !== revision) return;
+    photos[photoIndex].classList.remove('active');
+    next.classList.add('active');
+    photoIndex = index;
+    schedulePhoto();
+  }
   toggle.addEventListener('click', () => {
-    paused = !paused;
-    toggle.textContent = paused ? 'Play homepage slideshow' : 'Pause homepage slideshow';
+    const paused = document.body.classList.toggle('motion-paused');
+    toggle.textContent = paused ? 'Resume animations' : 'Pause animations';
+    document.dispatchEvent(new Event('rtc-motion'));
     schedulePhoto();
   });
+  const hero = document.getElementById('hero');
+  hero.addEventListener('rtc-browse', e => changePhoto(photoIndex + e.detail, ++revision));
   new IntersectionObserver(([entry]) => {
     heroVisible = entry.isIntersecting;
     schedulePhoto();
-  }).observe(document.getElementById('hero'));
+  }).observe(hero);
   document.addEventListener('visibilitychange', schedulePhoto);
   motion.addEventListener('change', schedulePhoto);
   navigator.connection?.addEventListener('change', schedulePhoto);
 
-  document.querySelectorAll('.fc').forEach(card => {
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-expanded', 'false');
-    card.addEventListener('click', () => {
-      card.setAttribute('aria-expanded', String(card.classList.toggle('flipped')));
-    });
-    card.addEventListener('keydown', event => {
-      if (['Enter', ' '].includes(event.key)) { event.preventDefault(); card.click(); }
-    });
-  });
-
-  const active = new Set();
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) active.add(entry.target);
-      else active.delete(entry.target);
-    }
-    scheduleGlide();
-  }, { threshold: .05 });
-  const idleUntil = new WeakMap();
-  const tracks = '.eg,.pgrid,.mg,.lg,.tg3-grid,.cg,.faq-list,.wtr,.mts,.faq-cats';
+  const tracks = '.mg,.lg,.tg3-grid,.cg,.mts,.faq-cats,.faq-list';
   for (const track of document.querySelectorAll(tracks)) {
-    const compact = track.matches('.mts,.faq-cats');
+    const compact = track.matches('.mts,.faq-cats,.faq-list');
     track.classList.add(compact ? 'chip-track' : 'card-track');
     let drag = null;
     let suppressClick = false;
@@ -100,66 +88,30 @@
     track.addEventListener('click', e => {
       if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+    track.addEventListener('keydown', event => {
+      if (track.id === 'faqList' && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+        event.preventDefault();
+        const choices = [...track.querySelectorAll('.faq-item:not(.faq-hidden) .faq-q')];
+        const current = choices.indexOf(event.target);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? choices.length-1 :
+          Math.max(0,Math.min(choices.length-1,current+(event.key==='ArrowRight'?1:-1)));
+        choices[next]?.focus({preventScroll:true});
+        choices[next]?.scrollIntoView({block:'nearest', inline:'center', behavior:motion.matches?'instant':'smooth'});
+        return;
+      }
+      if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const amount = (track.firstElementChild?.offsetWidth || track.clientWidth) + parseFloat(getComputedStyle(track).columnGap);
+      track.scrollBy({left:event.key === 'ArrowRight' ? amount : -amount, behavior:motion.matches ? 'instant' : 'smooth'});
+    });
     track.tabIndex = 0;
     track.setAttribute('aria-label', track.closest('section').querySelector('h2').textContent);
-    if (!compact) observer.observe(track);
-    for (const type of ['wheel','pointerdown','keydown','touchend','pointerup']) {
-      track.addEventListener(type, () => idleUntil.set(track, Date.now() + 4000), { passive: true });
-    }
   }
-  // Reverse at the ends so filtered and interactive cards stay in DOM order.
-  const drift = new WeakMap();
-  let previous = 0;
-  let frame = 0;
-  function scheduleGlide() {
-    if (!frame && active.size && !document.hidden && !motion.matches)
-      frame = requestAnimationFrame(glide);
-  }
-  function glide(now) {
-    frame = 0;
-    const elapsed = Math.min(48, now - (previous || now));
-    previous = now;
-    if (!document.hidden && !motion.matches) {
-      for (const track of active) {
-        const limit = track.scrollWidth - track.clientWidth;
-        if (limit < 2 || track.matches(':active') || track.querySelector(':focus-visible,.flipped,.faq-item.open') ||
-            Date.now() < (idleUntil.get(track) || 0)) continue;
-        const state = drift.get(track) || {direction:1, remainder:0};
-        if (track.scrollLeft >= limit - 1) state.direction = -1;
-        if (track.scrollLeft <= 1) state.direction = 1;
-        state.remainder += elapsed * (track.classList.contains('chip-track') ? .032 : .064);
-        const step = Math.floor(state.remainder);
-        state.remainder -= step;
-        if (step) track.scrollLeft += state.direction * step;
-        drift.set(track, state);
-      }
-    }
-    scheduleGlide();
-  }
-  document.addEventListener('visibilitychange',scheduleGlide);
-  motion.addEventListener('change',scheduleGlide);
-  const slides = [...document.querySelectorAll('.ais .ai')];
-  let slide = 0;
-  let slideTimer, slidesVisible = false;
-  function syncSlides() {
-    clearInterval(slideTimer);
-    if (!slidesVisible || document.hidden || motion.matches) return;
-    slideTimer = setInterval(() => {
-      slides[slide].classList.remove('ac');
-      slide = (slide + 1) % slides.length;
-      slides[slide].classList.add('ac');
-    }, 4200);
-  }
-  new IntersectionObserver(([entry]) => { slidesVisible = entry.isIntersecting; syncSlides(); }).observe(slides[0].parentElement);
-  document.addEventListener('visibilitychange',syncSlides);
-  motion.addEventListener('change',syncSlides);
 })();
 
 (() => {
   const rail = document.querySelector('.film-rail');
   const cards = [...rail.querySelectorAll('.event-film')];
-  const previous = document.getElementById('film-previous');
-  const next = document.getElementById('film-next');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function move(direction) {
     const left = rail.getBoundingClientRect().left;
@@ -167,14 +119,18 @@
     const delta = direction > 0 ? offsets.find(x => x > 3) : offsets.reverse().find(x => x < -3);
     if (delta !== undefined) rail.scrollBy({left:delta, behavior:reduceMotion.matches ? 'instant' : 'smooth'});
   }
-  function updateButtons() {
-    previous.disabled = rail.scrollLeft < 2;
-    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
-  }
-  previous.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  rail.addEventListener('scroll', updateButtons, {passive:true});
-  new ResizeObserver(updateButtons).observe(rail);
+  // Swipe natively on touch. Drag only from the film caption or gutter on desktop.
+  let dragStart;
+  rail.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button,video')) return;
+    dragStart = e.clientX;
+    rail.setPointerCapture(e.pointerId);
+  });
+  rail.addEventListener('pointerup', e => {
+    if (dragStart != null && Math.abs(e.clientX - dragStart) > 24) move(Math.sign(dragStart - e.clientX));
+    dragStart = null;
+  });
+  rail.addEventListener('pointercancel', () => { dragStart = null; });
   rail.addEventListener('keydown', event => {
     if (event.target !== rail || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault();
@@ -192,31 +148,37 @@
     }
   }
   const soundDialog = document.getElementById('event-sound-choice');
-  const preferenceKey = 'rtc-event-sound';
-  let preference = null;
-  try { preference = sessionStorage.getItem(preferenceKey); } catch {}
-  let eventSound = preference === 'on';
-  let awaitingChoice = !['on','off'].includes(preference) && typeof soundDialog.showModal === 'function';
+  // Ask once on entering the film gallery on each page load. Always start muted.
+  let eventSound = false;
+  let promptPending = true;
+  const settings = document.querySelector(".sound-settings");
   const policyMuted = new WeakSet();
   function rememberSound(enabled) {
+    promptPending = false;
     eventSound = enabled;
-    try { sessionStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); } catch {}
+    settings.textContent = enabled ? 'Sound on' : 'Sound off';
   }
   function chooseSound(enabled) {
     rememberSound(enabled);
-    awaitingChoice = false;
     videos.forEach(video => { video.muted = !enabled; });
-    soundDialog.close();
+    if (typeof soundDialog.close === 'function') soundDialog.close();
+    else soundDialog.removeAttribute('open');
     selectFilm();
   }
   videos.forEach(video => { video.muted = !eventSound; });
-  if (awaitingChoice) {
-    soundDialog.querySelectorAll('[data-sound]').forEach(button => {
-      button.addEventListener('click', () => chooseSound(button.dataset.sound === 'on'));
-    });
-    soundDialog.addEventListener('cancel', event => { event.preventDefault(); chooseSound(false); });
-    setTimeout(() => soundDialog.showModal(), reduceMotion.matches ? 0 : 2500);
+  function askSound() {
+    promptPending = false;
+    if (soundDialog.open) return;
+    if (typeof soundDialog.showModal === 'function') soundDialog.showModal();
+    else soundDialog.setAttribute('open', '');
   }
+  soundDialog.querySelectorAll('[data-sound]').forEach(button => {
+    button.addEventListener('click', () => chooseSound(button.dataset.sound === 'on'));
+  });
+  soundDialog.addEventListener('cancel', event => { event.preventDefault(); chooseSound(false); });
+  settings.addEventListener('click', askSound);
+  // Let anchor navigation and form validation finish before asking for sound.
+  let promptTimer;
   let inView = false;
   let near = false;
   let current = null;
@@ -272,11 +234,11 @@
     });
   }
   function selectFilm(fromScroll = false) {
-    if (awaitingChoice || !inView || document.hidden) {
+    if (!inView || document.hidden) {
       if (current) activate(null);
       return;
     }
-    if (current && !fromScroll) return;
+    if (promptPending || soundDialog.open || reduceMotion.matches || (current && !fromScroll)) return;
     const video = selectedVideo();
     if (video === current || video === userPaused) return;
     userPaused = null;
@@ -290,7 +252,7 @@
     const playButton = document.createElement('button');
     playButton.type = 'button';
     playButton.className = 'film-play';
-    playButton.textContent = '▶';
+    playButton.textContent = 'Play';
     playButton.setAttribute('aria-label', 'Play event film ' + (index + 1));
     card.insertBefore(playButton, video);
     video.addEventListener('volumechange', () => {
@@ -299,6 +261,7 @@
       if (eventSound === video.muted) rememberSound(!video.muted);
     });
     playButton.addEventListener('click', () => {
+      if (promptPending) { askSound(); return; }
       clearTimeout(settleTimer);
       userPaused = null;
       start(video);
@@ -321,7 +284,7 @@
     });
     video.addEventListener('ended', () => {
       const following = videos[index + 1];
-      if (current !== video || !following || document.hidden || !inView) return;
+      if (reduceMotion.matches || current !== video || !following || document.hidden || !inView) return;
       const box = following.getBoundingClientRect();
       const viewport = rail.getBoundingClientRect();
       if (box.left < viewport.left || box.right > viewport.right + 1) {
@@ -334,15 +297,25 @@
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => selectFilm(true), 150);
   }, {passive:true});
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  function schedulePrompt() {
+    clearTimeout(promptTimer);
+    if (inView && promptPending && !document.hidden) {
+      promptTimer = setTimeout(() => {
+        if (inView && promptPending && !document.hidden) askSound();
+      }, 300);
+    }
+  }
+  new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1];
+    inView = entry.isIntersecting && entry.intersectionRatio >= .25;
+    schedulePrompt();
     selectFilm();
   }, {threshold:0.25}).observe(rail);
   new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting;
     prepareNext();
   }, {rootMargin:'350px 0px'}).observe(rail);
-  document.addEventListener('visibilitychange', () => { selectFilm(); prepareNext(); });
+  document.addEventListener('visibilitychange', () => { schedulePrompt(); selectFilm(); prepareNext(); });
   // Observe individual cards so a jump or filter change immediately promotes its photos.
   const mediaObserver = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
@@ -353,6 +326,13 @@
         const compact = document.createElement('source');
         compact.type = 'image/avif';
         compact.srcset = target.dataset.photo.replace(/\.webp$/, '.avif');
+        if (target.closest('#about')) {
+          const phone = document.createElement('source');
+          phone.type = 'image/avif';
+          phone.media = '(max-width: 600px)';
+          phone.srcset = target.dataset.photo.replace('.webp', '-mobile.avif');
+          picture.append(phone);
+        }
         picture.append(compact);
         target.replaceWith(picture);
         picture.append(target);
@@ -374,5 +354,5 @@
   });
   menu.addEventListener('menu-rendered', () => observeMedia(menu));
   observeMedia(document);
-  updateButtons();
+
 })();
