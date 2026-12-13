@@ -43,11 +43,8 @@ function label(cls,words){
 const closing=label('closing','Outdoor Catering'),skip=label('jump','Skip  →');
 let gl=null;
 let portrait=innerWidth/innerHeight<1.06;
-const photos=['counter-tikka','counter-chaat','vegetarian-buffet','counter-pani-puri',
- 'counter-jalebi','photographs/saffron-rasgulla-wide','rtc-catering-table','wedding',
- 'rangoli/lawn'+(portrait?'-tall':'')];
-const loaded=[],dispose=[],uniform={},images=[];
-const compact={2:'rangoli/buffet',5:'photographs/saffron-rasgulla',7:'rangoli/garden'};
+let lawnName=portrait?'lawn-tall':'lawn';
+const dispose=[],uniform={},images=[];
 const waiting=document.createElement('button');
 waiting.type='button';waiting.id='rangoli-wait';waiting.setAttribute('aria-label','Skip intro');
 waiting.append(skip.cloneNode(true));
@@ -65,16 +62,27 @@ function exit(){
  running=false;refreshControl();
  document.dispatchEvent(new Event('rtc-served'));
 }
-async function texture(name,i){
- const img=new Image();img.decoding='async';img.fetchPriority=i<2?'high':'auto';
- img.src='images/'+(compact[i]||name)+'.avif';
+async function decode(name){
+ const img=new Image();img.decoding='async';img.fetchPriority='high';
+ const base='images/rangoli/'+name;
+ img.src=base+'.avif';
  try{await img.decode()}catch{
-   if(done||name!==photos[i])return;
-   img.src='images/'+name+'.webp';await img.decode();
+   if(done)return;
+   img.src=base+'.webp';await img.decode();
  }
- if(done||name!==photos[i])return;
- images[i]=img;
- loaded[i]=true;
+ return img;
+}
+// The eight images share a request so late arrivals cannot interrupt a cut.
+async function loadMenu(){
+ const sheet=await decode('menu');
+ if(done)return;
+ const w=sheet.naturalWidth/2,h=sheet.naturalHeight/4;
+ for(let i=0;i<8;i++){
+   const item=document.createElement('canvas');
+   item.width=w;item.height=i<5?h:Math.round(w*9/16);
+   item.getContext('2d',{alpha:false}).drawImage(sheet,(i%2)*w,Math.floor(i/2)*h,w,h,0,0,w,item.height);
+   images[i]=item;
+ }
 }
 let reel,grass;
 function uploadLawn(){
@@ -85,7 +93,7 @@ function uploadLawn(){
 }
 function uploadPhotos(){
  const frame=document.createElement('canvas');
- frame.width=880;frame.height=586;
+ frame.width=816;frame.height=544;
  const paper=frame.getContext('2d',{alpha:false});
  function bind(unit,type){
    const tex=gl.createTexture();dispose.push(()=>gl.deleteTexture(tex));
@@ -99,10 +107,10 @@ function uploadPhotos(){
  // One array sample replaces eight conditional sampler branches per lookup.
  const type=gl.TEXTURE_2D_ARRAY;
  reel=bind(gl.TEXTURE0,type);
- gl.texStorage3D(type,10,gl.RGBA8,880,586,8);
+ gl.texStorage3D(type,10,gl.RGBA8,816,544,8);
  for(let i=0;i<8;i++){
-   paper.drawImage(images[i],0,0,880,586);
-   gl.texSubImage3D(type,0,0,0,i,880,586,1,gl.RGBA,gl.UNSIGNED_BYTE,frame);
+   paper.drawImage(images[i],0,0,816,544);
+   gl.texSubImage3D(type,0,0,0,i,816,544,1,gl.RGBA,gl.UNSIGNED_BYTE,frame);
  }
  gl.generateMipmap(type);frame.width=frame.height=1;
  grass=bind(gl.TEXTURE1,gl.TEXTURE_2D);
@@ -488,7 +496,7 @@ function draw(t){
  let scene=0;
  while(scene<7&&t>cuts[scene]+widths[scene])scene++;
  const progress=scene===7||t<cuts[scene]-widths[scene]?-1:ease(cuts[scene]-widths[scene],cuts[scene]+widths[scene],t);
- if(!loaded[scene]||(progress>=0&&!loaded[scene+1])||(t>=3.39&&!loaded[8]))return false;
+ if(!images[8])return false;
  if(ctx)drawCanvas(t,scene,progress);
  else{
    gl.uniform1f(uniform.time,t);gl.uniform1i(uniform.scene,scene);
@@ -528,12 +536,12 @@ function failed(err){
 }
 function resize(){
  const tall=innerWidth/innerHeight<1.06;
- const next=tall?'rangoli/lawn-tall':'rangoli/lawn';
- if(next!==photos[8]){
-   photos[8]=next;
-   texture(next,8).then(()=>{
-     if(done||next!==photos[8])return;
-     portrait=tall;
+ const next=tall?'lawn-tall':'lawn';
+ if(next!==lawnName){
+   lawnName=next;
+   decode(next).then(img=>{
+     if(done||next!==lawnName)return;
+     images[8]=img;portrait=tall;
      if(!ctx)uploadLawn();
      size();
    }).catch(failed);
@@ -561,7 +569,7 @@ function visibility(){
    clearTimeout(alarm);
    if(started&&pauseAt===null){pauseAt=performance.now();cancelAnimationFrame(frame)}
  }else if(!started){
-   alarm=setTimeout(exit,preview?12000:4200);startVisible();
+   alarm=setTimeout(exit,preview?12000:5000);startVisible();
  }else if(pauseAt!==null){
    const now=performance.now();
    start+=now-pauseAt;pauseAt=null;
@@ -572,15 +580,15 @@ function visibility(){
 async function begin(){
  body.classList.add('rangoli-loading');
  body.prepend(waiting);
- alarm=setTimeout(exit,preview?12000:4200);
- const firstImage=texture(photos[0],0);
- const rest=Promise.all(photos.slice(1).map((name,i)=>texture(name,i+1)));
+ alarm=setTimeout(exit,preview?12000:5000);
+ const menu=loadMenu();
+ const garden=decode(lawnName).then(img=>{if(!done)images[8]=img});
  // Fetch the photos in parallel with graphics setup, including a cold GPU start.
  if(location.protocol!=='file:'){
    try{gl=screen.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'low-power'})}catch{}
  }
  const setup=gl?build().catch(()=>{if(!done)useCanvas()}):useCanvas();
- await Promise.all([firstImage,rest,setup]);
+ await Promise.all([menu,garden,setup]);
  if(done)return;
  if(!ctx){try{uploadPhotos()}catch{useCanvas()}}
  ready=true;startVisible();
