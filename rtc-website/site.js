@@ -20,7 +20,11 @@ const MD={
   bread:[{n:'Tandoori Breads',img:'images/menu/tandoori-breads.webp',d:'Naan, Garlic Naan, Cheese Naan, Kulcha, Rumali Roti',c:'Breads',i:'🫓'},{n:'Stuffed Parathas',img:'images/menu/stuffed-parathas.webp',d:'Aloo, Paneer, Methi, Cheese, Pudina Paratha & more',c:'Breads',i:'🥙'},{n:'Regional Breads',img:'images/menu/regional-breads.webp',d:'Makki Roti, Bajra Roti, Thepla, Missi Roti, Rotla',c:'Breads',i:'🌾'}],
   des:[{n:'Gulab Jamun',img:'images/menu/gulab-jamun.webp',d:'Soft milk-solid dumplings in rose-saffron sugar syrup',c:'Desserts',i:'🟤'},{n:'Live Jalebi Counter',img:'images/menu/live-jalebi-counter.webp',d:'Crispy spirals fried live & dipped in saffron syrup',c:'Desserts',i:'🔶'},{n:'Rasmalai',img:'images/menu/rasmalai.webp',d:'Soft paneer discs in sweetened saffron-cardamom milk',c:'Desserts',i:'🍮'},{n:'Ice Cream Station',img:'images/menu/ice-cream-station.webp',d:'7 flavours including Kesar Pista, Chocolate & more',c:'Desserts',i:'🍦'},{n:'Chocolate Fountain',img:'images/menu/chocolate-fountain.webp',d:'Premium chocolate cascade with fruits & marshmallows',c:'Desserts',i:'🍫'},{n:'Gajar Halwa',img:'images/menu/gajar-halwa.webp',d:'Slow-cooked carrot pudding with ghee & dry fruits',c:'Desserts',i:'🥕'}]
 };
-function allItems(){return Object.values(MD).flat();}
+const dishes = Object.values(MD).flat();
+function allItems(){return dishes;}
+const menuCards = new Map();
+const searchText = new Map(dishes.map(item => [item, [item.n,item.c,item.d].join(' ').toLowerCase()]));
+let shownDishes;
 const dishSearch = document.getElementById('dish-search');
 let menuCategory = 'all';
 let menuReady = false;
@@ -29,25 +33,36 @@ let menuReady = false;
 function renderMenu() {
   const query = dishSearch.value.trim().toLowerCase();
   const categoryItems = menuCategory === 'all' ? allItems() : MD[menuCategory];
-  const items = categoryItems.filter(item => [item.n, item.c, item.d].join(' ').toLowerCase().includes(query));
+  const items = query ? categoryItems.filter(item => searchText.get(item).includes(query)) : categoryItems;
+  if (shownDishes && items.length === shownDishes.length && items.every((item,i) => item === shownDishes[i])) return;
+  shownDishes = items;
   document.getElementById('menu-count').textContent = items.length
     ? items.length + (items.length === 1 ? ' menu selection' : ' menu selections')
     : 'No matching dishes. Try another search or choose All Items.';
   const grid = document.getElementById('mGrid');
+  if (menuReady) grid.scrollLeft = 0;
   grid.dispatchEvent(new Event('menu-replacing'));
   const template = document.getElementById('dish-card');
   const cards = items.map(item => {
+    if (menuCards.has(item)) return menuCards.get(item);
     const card = template.content.firstElementChild.cloneNode(true);
     card.querySelector('.dish-symbol').textContent = item.i;
     card.querySelector('img').dataset.photo = item.img;
     card.querySelector('.dish-copy p').textContent = item.c;
     card.querySelector('h3').textContent = item.n;
     card.querySelector('.dish-copy span').textContent = item.d;
+    menuCards.set(item,card);
     return card;
   });
-  grid.replaceChildren(...cards);
-  if (menuReady) grid.scrollLeft = 0;
-  else {
+  // Preserve matching cards, including their decoded photos, while typing.
+  const keep = new Set(cards);
+  for (const child of Array.from(grid.children)) if (!keep.has(child)) child.remove();
+  let next = grid.firstElementChild;
+  for (const card of cards) {
+    if (next === card) next = next.nextElementSibling;
+    else grid.insertBefore(card,next);
+  }
+  if (!menuReady) {
     grid.removeAttribute('aria-busy');
     menuReady = true;
     menuObserver.disconnect();
@@ -109,13 +124,19 @@ function watchSections() {
 // Read viewport geometry after the first layout, without interrupting DOM setup.
 window.addEventListener('pageshow', watchSections);
 window.addEventListener('resize',watchSections);
+let scrollLimit = 0;
 function updateProgress() {
-  const limit = document.documentElement.scrollHeight - innerHeight;
-  progressBar.style.transform = 'scaleX(' + (limit > 0 ? scrollY / limit : 0) + ')';
-  navBar.classList.toggle('sc', scrollY > 50);
+  const top = scrollY;
+  progressBar.style.transform = 'scaleX(' + (scrollLimit > 0 ? Math.min(1,Math.max(0,top / scrollLimit)) : 0) + ')';
+  navBar.classList.toggle('sc', top > 50);
+}
+function measurePage() {
+  scrollLimit = document.documentElement.scrollHeight - innerHeight;
+  updateProgress();
 }
 window.addEventListener('scroll', updateProgress, {passive:true});
-new ResizeObserver(updateProgress).observe(document.body);
+new ResizeObserver(measurePage).observe(document.body);
+window.addEventListener('resize',measurePage);
 
 /* ═══════════════════════════════════════
    NAV / MOBILE / THEME

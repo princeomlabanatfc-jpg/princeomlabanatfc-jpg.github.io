@@ -10,8 +10,16 @@
       if (entry.target === story && entry.isIntersecting) scheduleHighlight();
       if (entry.isIntersecting) entry.target.classList.add('visited');
     }
-  });
+  }, {threshold:[0,0.001]});
   document.querySelectorAll('main > section, .ribbon, .ap, footer').forEach(el => watch.observe(el));
+
+  // Large sections can stay in view long after their heading has scrolled away.
+  const accents = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('accent-visible', entry.intersectionRatio > 0);
+    }
+  }, {threshold:[0,.001]});
+  document.querySelectorAll('.ribbon,.gt,.vdot,.tg3-ico,.lic,.faq-live-dot').forEach(el => accents.observe(el));
 
   // One lightweight particle layer per section, animated only in view.
   for (const host of document.querySelectorAll('#hero,#events,#cmpSec,#live,#tasting,#inquiry')) {
@@ -53,11 +61,20 @@
   addEventListener('resize', scheduleHighlight);
   new ResizeObserver(scheduleHighlight).observe(story);
 
+  let lookFrame = 0, lookX;
   hero.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || reduce.matches || document.body.classList.contains('motion-paused')) return;
-    hero.style.setProperty('--look', (event.clientX / innerWidth - .5) * 18 + 'px');
+    lookX = event.clientX;
+    if (!lookFrame) lookFrame = requestAnimationFrame(() => {
+      lookFrame = 0;
+      hero.style.setProperty('--look', (lookX / innerWidth - .5) * 18 + 'px');
+    });
   });
-  hero.addEventListener('pointerleave', () => hero.style.removeProperty('--look'));
+  hero.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(lookFrame);
+    lookFrame = 0;
+    hero.style.removeProperty('--look');
+  });
 
   // Each sequence owns a single timer, including across tab switches and motion changes.
   function autoAdvance(element, delay, advance, blocked = () => false) {

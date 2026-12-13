@@ -17,6 +17,15 @@ let sound=preview?null:read('rtc-sound');
 let running=false,played=false,replay,requested=false,voice,spoken=false,offerTimer;
 let warm=[],pageLeft=false;
 const update=()=>document.dispatchEvent(new Event('rtc-served'));
+// A network error on a <picture> source does not select its fallback automatically.
+function recoverHero(photo){
+ if(!photo?.complete||photo.naturalWidth||!photo.matches('#hero picture .hero-photo'))return;
+ photo.parentElement.querySelectorAll('source[type="image/avif"]').forEach(source=>source.remove())
+}
+document.addEventListener('error',event=>{
+ if(event.target instanceof HTMLImageElement)recoverHero(event.target)
+},true);
+recoverHero(document.querySelector('#hero picture .hero-photo'));
 function setSound(value){
  sound=value;body.dataset.rtcSound=value;
  if(!preview)store('rtc-sound',value);
@@ -61,8 +70,10 @@ document.addEventListener('rtc-film-sound',()=>{
 });
 function refreshControl(){
  if(replay){
-   replay.hidden=running||!nearHero()||dialog.open||!offer.hidden||!voiceButton.hidden;
-   replay.textContent=played?'Replay intro':'Play intro';
+   const hidden=running||!nearHero()||dialog.open||!offer.hidden||!voiceButton.hidden;
+   if(replay.hidden!==hidden)replay.hidden=hidden;
+   const text=played?'Replay intro':'Play intro';
+   if(replay.textContent!==text)replay.textContent=text;
  }
 }
 function hideInvite(){
@@ -165,6 +176,7 @@ let gl=null;
 let portrait=innerWidth/innerHeight<1.06;
 let lawnName=portrait?'lawn-tall':'lawn';
 const dispose=[],uniform={},images=[];
+let sheet,tileW,tileH;
 const waiting=document.createElement('button');
 waiting.type='button';waiting.id='rangoli-wait';waiting.setAttribute('aria-label','Loading intro. Skip to homepage');
 const patience=document.createElement('span');
@@ -217,15 +229,32 @@ async function decode(name){
 }
 // The eight images share a request so late arrivals cannot interrupt a cut.
 async function loadMenu(){
- const sheet=await decode('menu');
+ sheet=await decode('menu');
  if(done)return;
- const w=sheet.naturalWidth/2,h=sheet.naturalHeight/4;
- for(let i=0;i<8;i++){
-   const item=document.createElement('canvas');
-   item.width=w;item.height=i<5?h:Math.round(w*9/16);
-   item.getContext('2d',{alpha:false}).drawImage(sheet,(i%2)*w,Math.floor(i/2)*h,w,h,0,0,w,item.height);
-   images[i]=item;
+ tileW=sheet.naturalWidth/2;tileH=sheet.naturalHeight/4;
+ if(!tileW||!tileH)throw new Error('Invalid photo sheet');
+}
+// The same decoded source feeds both renderers. No eight extra full-size canvases.
+function paintTile(context,i,x,y,w,h){
+ context.drawImage(sheet,(i%2)*tileW,Math.floor(i/2)*tileH,tileW,tileH,x,y,w,h)
+}
+async function heroReady(){
+ if(!document.querySelector('#hero .hero-photo')&&document.readyState==='loading'){
+   await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true,signal:ctrl.signal}));
  }
+ if(done)return;
+ const photo=document.querySelector('#hero .hero-photo');
+ if(!photo)throw new Error('Hero not found');
+ try{await photo.decode()}catch{
+   if(done)return;
+   recoverHero(photo);
+   // Allow picture selection to settle after a fallback or orientation change.
+   await nextFrame();
+   if(done)return;
+   await photo.decode()
+ }
+ if(!photo.naturalWidth)throw new Error('Hero unavailable');
+ return photo.currentSrc
 }
 let reel,grass;
 function uploadLawn(){
@@ -252,7 +281,7 @@ function uploadPhotos(){
  reel=bind(gl.TEXTURE0,type);
  gl.texStorage3D(type,10,gl.RGBA8,816,544,8);
  for(let i=0;i<8;i++){
-   paper.drawImage(images[i],0,0,816,544);
+   paintTile(paper,i,0,0,816,544);
    gl.texSubImage3D(type,0,0,0,i,816,544,1,gl.RGBA,gl.UNSIGNED_BYTE,frame);
  }
  gl.generateMipmap(type);frame.width=frame.height=1;
@@ -556,9 +585,10 @@ function drawCanvas(t,n,u){
  const c=ctx,w=screen.width,h=screen.height,x=w/2,y=h/2;
  const radius=Math.hypot(x,y),unit=Math.min(w,h),tau=Math.PI*2;
  function cover(i,zoom=1,dx=x,dy=y,scale=1){
-   const img=images[i],s=zoom*scale*Math.max(w/img.width,h/img.height);
+   const height=i<5?tileH:Math.round(tileW*9/16);
+   const s=zoom*scale*Math.max(w/tileW,h/height);
    const fx=[.52,.445,.56,.39,.54,.455,.545,.407,.5][i];
-   c.drawImage(img,dx-w*scale/2+(w*scale-img.width*s)*fx,dy-img.height*s/2,img.width*s,img.height*s);
+   paintTile(c,i,dx-w*scale/2+(w*scale-tileW*s)*fx,dy-height*s/2,tileW*s,height*s);
  }
  function stroke(p,shade='#ffbd54'){
    c.save();c.strokeStyle='#fff1c4';c.lineWidth=Math.max(1,unit*.003);c.shadowBlur=unit*.018;
@@ -624,15 +654,18 @@ function register(){
  center=[clamp((b.left+(b.width-w)*ax+w*.59)/layer.clientWidth),clamp((b.top+(b.height-h)*ay+h*.452)/layer.clientHeight)];
 }
 function size(){
- const w=layer.clientWidth,h=layer.clientHeight;
+ const host=layer.isConnected?layer:waiting;
+ const w=host.clientWidth,h=host.clientHeight;
  if(!w||!h){exit('missed');return}
  ar=w/h;
  const scale=Math.min(2,devicePixelRatio||1,1750/Math.max(w,h));
- screen.width=Math.round(w*scale);screen.height=Math.round(h*scale);
- if(ctx){register();return}
+ const width=Math.round(w*scale),height=Math.round(h*scale);
+ if(screen.width!==width)screen.width=width;
+ if(screen.height!==height)screen.height=height;
+ if(ctx){if(layer.isConnected)register();return}
  gl.viewport(0,0,screen.width,screen.height);
  gl.uniform2f(uniform.viewport,screen.width,screen.height);
- gl.uniform1f(uniform.aspect,ar);gl.uniform1f(uniform.portrait,+portrait);register();
+ gl.uniform1f(uniform.aspect,ar);gl.uniform1f(uniform.portrait,+portrait);if(layer.isConnected)register();
 }
 const cuts=[.46,.9,1.28,1.62,1.94,2.26,2.62],widths=[.135,.14,.123,.12,.116,.127,.14];
 function draw(t){
@@ -662,6 +695,9 @@ let started=false,ready=false,pauseAt=null,previousFrame=-100;
 function tick(stamp){
  if(done||pauseAt!==null)return;
  try{
+   if(!start){
+     start=stamp;clearTimeout(alarm);alarm=setTimeout(exit,6500)
+   }
    const t=Math.max(0,(stamp-start)/1000);
    if(t>=6.2||scrollY>32){exit();return}
    // Avoid rendering the full-screen shader at 120–240 Hz on high-refresh displays.
@@ -703,8 +739,8 @@ function startVisible(){
 
  listen(layer,'click',exit);
  if(manual||document.activeElement===body)layer.focus({preventScroll:true});
- start=performance.now();
- alarm=setTimeout(exit,6500);
+ start=0;
+ alarm=setTimeout(exit,7000);
  draw(0);frame=requestAnimationFrame(tick)
 }
 function visibility(){
@@ -715,26 +751,77 @@ function visibility(){
    alarm=setTimeout(()=>exit('missed'),limit);startVisible();
  }else if(pauseAt!==null){
    const now=performance.now();
-   start+=now-pauseAt;pauseAt=null;
-   alarm=setTimeout(exit,Math.max(300,6500-(now-start)));
+   if(start)start+=now-pauseAt;
+   pauseAt=null;
+   alarm=setTimeout(exit,start?Math.max(300,6500-(now-start)):7000);
    frame=requestAnimationFrame(tick);
  }
+}
+// Keep the loading screen until a real full-size draw has completed.
+// Poll the GPU without a synchronous readPixels or finish on the main thread.
+function nextFrame(){
+ return new Promise(resolve=>{frame=requestAnimationFrame(resolve)})
+}
+async function prime(){
+ size();
+ if(done)return;
+ if(!draw(0))throw new Error('Opening frame unavailable');
+ if(!ctx){
+   const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+   gl.flush();
+   if(sync){
+     let result;
+     do{
+       await nextFrame();
+       if(done||ctx)return;
+       result=gl.clientWaitSync(sync,0,0)
+     }while(result===gl.TIMEOUT_EXPIRED);
+     gl.deleteSync(sync);
+     if(result===gl.WAIT_FAILED||gl.getError()!==gl.NO_ERROR){
+       useCanvas();size();draw(0)
+     }
+   }
+ }
+ await nextFrame();
+ if(!done)await nextFrame()
+}
+// The wait screen gets a paint opportunity before a cold GPU start.
+async function prepareRenderer(){
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ if(done)return;
+ if(location.protocol!=='file:'){
+   try{gl=screen.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'low-power'})}catch{}
+ }
+ if(gl)await build().catch(()=>{if(!done)useCanvas()});
+ else useCanvas()
 }
 async function begin(){
  body.classList.add('rangoli-loading');
  body.prepend(waiting);update();
  waiting.focus({preventScroll:true});
  alarm=setTimeout(()=>exit('missed'),limit);
- const menu=loadMenu();
+ const menu=loadMenu(),hero=heroReady();
  const garden=decode(lawnName).then(img=>{if(!done)images[8]=img});
- // Fetch the photos in parallel with graphics setup, including a cold GPU start.
- if(location.protocol!=='file:'){
-   try{gl=screen.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'low-power'})}catch{}
- }
- const setup=gl?build().catch(()=>{if(!done)useCanvas()}):useCanvas();
- await Promise.all([menu,garden,setup]);
+ let [heroSrc]=await Promise.all([hero,menu,garden,prepareRenderer()]);
+ if(done)return;
+ await nextFrame();
  if(done)return;
  if(!ctx){try{uploadPhotos()}catch{useCanvas()}}
+ while(!done){
+   const tall=innerWidth/innerHeight<1.06;
+   if(tall!==portrait){
+     const name=tall?'lawn-tall':'lawn';
+     const photo=await decode(name);
+     if(done)return;
+     images[8]=photo;portrait=tall;lawnName=name;
+     if(!ctx)uploadLawn()
+   }
+   if(heroSrc!==document.querySelector('#hero .hero-photo').currentSrc)heroSrc=await heroReady();
+   if(done)return;
+   await prime();
+   if(done)return;
+   if(portrait===(innerWidth/innerHeight<1.06)&&heroSrc===document.querySelector('#hero .hero-photo').currentSrc)break;
+ }
  ready=true;startVisible();
 }
 for(const key of ['touchmove','pagehide','hashchange'])listen(window,key,exit);

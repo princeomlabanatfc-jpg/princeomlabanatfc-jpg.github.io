@@ -871,6 +871,11 @@ body.rangoli :is(#waf,#mobCTA,#sn,#cbot,#nav,.gold-dust,.embers){opacity:var(--f
 @media(max-width:760px){#rangoli-replay{top:calc(74px + env(safe-area-inset-top))}}
 
 /* Welcome and sound controls */
+/* Don't repaint text, marquees or floating controls behind an opaque frame. */
+.celebration :is(.gt,.vdot,.lic,.tg3-ico,.faq-live-dot):not(.accent-visible),
+.celebration .ribbon:not(.accent-visible) > div {animation-name:none!important}
+body:is(.rtc-choosing,.rangoli-loading,.rangoli) :is(#hero-title em,.fold-line,.ctog,.ctog span,.wa,.ribbon>div){animation-play-state:paused!important}
+body:is(.rangoli-loading,.rangoli) #hero .hero-photo{transition:none}
 body:is(.rtc-choosing,.rangoli-loading,.rangoli) :is(.gold-dust,.embers)::before,
 body:is(.rtc-choosing,.rangoli-loading,.rangoli) .embers::after{animation-play-state:paused}
 html:has(#rtc-entry[open]){overflow:hidden}
