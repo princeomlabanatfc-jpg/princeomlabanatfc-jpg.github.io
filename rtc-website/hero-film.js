@@ -25,7 +25,7 @@
     const ticket = ++revision;
     toggle.hidden = motion.matches;
     if (motion.matches || navigator.connection?.saveData || document.body.classList.contains('motion-paused') ||
-        !heroVisible || document.hidden) return;
+        !heroVisible || document.hidden || document.body.classList.contains("rangoli")) return;
     timer = setTimeout(() => changePhoto(photoIndex + 1, ticket), 4600);
   }
   async function changePhoto(target, ticket) {
@@ -60,6 +60,14 @@
     schedulePhoto();
   }).observe(hero);
   document.addEventListener('visibilitychange', schedulePhoto);
+  document.addEventListener('rtc-served', () => {
+    if (document.body.classList.contains('rangoli') && photoIndex !== 0) {
+      photos[photoIndex].classList.remove('active');
+      photoIndex = 0;
+      photos[0].classList.add('active');
+    }
+    schedulePhoto();
+  });
   motion.addEventListener('change', schedulePhoto);
   navigator.connection?.addEventListener('change', schedulePhoto);
 

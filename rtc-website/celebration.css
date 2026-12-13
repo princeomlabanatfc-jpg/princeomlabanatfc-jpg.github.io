@@ -844,3 +844,28 @@ footer .fq {animation:sign-light 5s ease-in-out infinite alternate}
 @media print {
   main > section, #rtc-films, #customer-review, footer {content-visibility:visible!important}
 }
+
+/* Rangoli · isolated, skippable opening */
+#rangoli{display:block;position:fixed;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;z-index:2000000;isolation:isolate;touch-action:pan-y;overflow:hidden;background:none;color:#ffedca;cursor:pointer}
+#rangoli canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#rangoli span{pointer-events:none}
+#rangoli .jump{position:absolute;right:max(3vw,15px);top:max(3vh,env(safe-area-inset-top));font:500 12px/1 var(--fu);background:#13090069;border:1px solid #ffefcb55;border-radius:30px;padding:11px 16px;color:#fff}
+#rangoli .closing{position:absolute;left:0;top:70%;width:100%;text-align:center;display:flex;justify-content:center;align-items:center;gap:2vw;opacity:0;font:500 min(1.35vw,2.35vh)/1.4 var(--fu);letter-spacing:.32em;text-transform:uppercase;color:#fff2d0;text-shadow:0 1px 6px #221103}
+#rangoli .closing::before,#rangoli .closing::after{content:'';height:1px;width:6vw;background:linear-gradient(90deg,transparent,#ffe69a)}
+#rangoli .closing::after{transform:rotate(180deg)}
+#rangoli:focus-visible{outline:2px solid #ffefcb;outline-offset:-4px}
+#rangoli .closing{top:clamp(70%,calc(50% + 14vw),85%);font-size:min(1.55vw,2.6vh)}
+@media (max-aspect-ratio:106/100){#rangoli .closing{top:calc(50% + 24vw);font-size:3vw;gap:3vw}}
+@media (min-aspect-ratio:2/1){#rangoli .closing{font-size:3vh}}
+#rangoli-wait{position:fixed;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;z-index:2000000;background:#110b07 url("images/counter-tikka.webp") 48% 50%/cover no-repeat;background-image:image-set(url("images/counter-tikka.avif") type("image/avif"),url("images/counter-tikka.webp") type("image/webp"))}
+#rangoli-wait .jump{position:absolute;right:max(3vw,15px);top:max(3vh,env(safe-area-inset-top));font:500 12px/1 var(--fu);background:#13090088;border:1px solid #ffefcb55;border-radius:30px;padding:11px 16px;color:#fff}
+body.rangoli #hero .hero-media{translate:0 0;transition:none}
+body.rangoli-ready #hero .hero-copy{animation:none}
+body.rangoli #hero .hero-media::after{opacity:var(--film-shade,0)}
+body.rangoli #hero .hero-copy{opacity:var(--film-copy,0);transform:translateY(var(--film-lift,12px))}
+body.rangoli :is(#waf,#mobCTA,#sn,#cbot,#nav,.gold-dust,.embers){opacity:var(--film-ui,0)}
+#rangoli-replay{position:fixed;z-index:5000;top:calc(90px + env(safe-area-inset-top));right:4vw;display:flex;align-items:center;gap:8px;padding:12px 17px;border-radius:24px;border:1px solid #ebcb8d9c;color:#ffedca;background:#150e08ea;box-shadow:0 4px 18px #0004;font:600 12px/1.2 var(--fu);cursor:pointer}
+#rangoli-replay::before{content:"▶";font-size:10px;color:#efd48d}
+#rangoli-replay[hidden],body.rangoli #rangoli-replay,body.rangoli-loading #rangoli-replay{display:none}
+#rangoli-replay:focus-visible{outline:2px solid #ffedca;outline-offset:3px}
+@media(max-width:760px){#rangoli-replay{top:calc(74px + env(safe-area-inset-top))}}
