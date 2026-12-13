@@ -15,7 +15,7 @@ const store=(key,value)=>{try{sessionStorage.setItem(key,value)}catch{}};
 const limit=10000;
 let sound=preview?null:read('rtc-sound');
 let running=false,played=false,replay,requested=false,voice,spoken=false,offerTimer;
-let warm=[],pageLeft=false;
+let pageLeft=false;
 const update=()=>document.dispatchEvent(new Event('rtc-served'));
 // A network error on a <picture> source does not select its fallback automatically.
 function recoverHero(photo){
@@ -48,7 +48,11 @@ function prepareVoice(){
  voice.addEventListener('error',()=>{voiceButton.hidden=true});
 }
 function welcome(){
- if(spoken||sound!=='on'||!nearHero()||pageLeft||running)return;
+ if(spoken||!nearHero()||pageLeft||running)return;
+ if(!sound){
+   voiceButton.textContent='Enable sound';voiceButton.hidden=false;return
+ }
+ if(sound!=='on')return;
  if(document.hidden){
    document.addEventListener('visibilitychange',welcome,{once:true});return
  }
@@ -61,7 +65,7 @@ function welcome(){
 }
 voiceButton.addEventListener('click',()=>{
  if(voice&&!voice.paused){stopVoice();setSound('off')}
- else{spoken=false;welcome()}
+ else{if(sound!=='on')setSound('on');spoken=false;welcome()}
 });
 document.addEventListener('rtc-film-sound',()=>{
  sound=body.dataset.rtcSound;
@@ -100,8 +104,7 @@ document.addEventListener('keydown',e=>{
 function leaveHero(){
  if(!nearHero()){
    hideInvite();stopVoice();
-   if(dialog.open)dialog.close();
-   body.classList.remove('rtc-choosing');update();
+   if(!running)update();
  }
  refreshControl()
 }
@@ -124,41 +127,16 @@ const prefersStill=()=>reduce.matches||navigator.connection?.saveData||/2g/.test
 const viewed=!!(!preview&&read('rtc-rangoli'));
 const direct=()=>prefersStill()||location.hash==='#hero'||viewed||
  (!preview&&performance.getEntriesByType('navigation')[0]?.type==='back_forward');
-function enter(value){
- if(dialog.open)dialog.close();
- body.classList.remove('rtc-choosing');
- setSound(value);
- if(!nearHero()){update();return}
- prepareVoice();
- if(direct()){
-   update();
-   welcome();
-   if(!viewed)invite();
-   refreshControl()
- }else play(false);
-}
-dialog.querySelectorAll('[data-sound]').forEach(button=>{
- button.addEventListener('click',()=>enter(button.dataset.sound))
-});
-dialog.addEventListener('cancel',e=>{e.preventDefault();enter('off')});
 function auto(){
  if(document.hidden){document.addEventListener('visibilitychange',auto,{once:true});return}
  if(!nearHero())return;
- if(sound){enter(sound);return}
- body.classList.add('rtc-choosing');
- if(typeof dialog.showModal!=='function'){enter('off');return}
- dialog.showModal();refreshControl();update();
- // Use the decision time to fetch just the two pictures for this viewport.
- if(!direct()){
-   warm=['menu',innerWidth/innerHeight<1.06?'lawn-tall':'lawn'].map(name=>{
-     const img=new Image();img.decoding='async';img.fetchPriority='high';
-     img.src='images/rangoli/'+name+'.avif';
-     return img
-   })
- }
+ if(sound)setSound(sound);
+ if(!direct()){play(false);return}
+ update();welcome();
+ if(!viewed)invite();
+ refreshControl()
 }
 auto();
-
 
 function play(manual){
 if(running)return;
@@ -166,12 +144,10 @@ running=true;stopVoice();refreshControl();
 const ctrl=new AbortController(),listen=(obj,e,fn)=>obj.addEventListener(e,fn,{signal:ctrl.signal,passive:true});
 const layer=document.createElement('button');
 let screen=document.createElement('canvas'),ctx=null;
-layer.id='rangoli';layer.type='button';layer.setAttribute('aria-label','RTC outdoor catering · Skip intro');
-layer.append(screen);
-function label(cls,words){
- const s=document.createElement('span');s.className=cls;s.textContent=words;layer.append(s);return s
-}
-const closing=label('closing','Outdoor Catering'),skip=label('jump','Skip  →');
+layer.id='rangoli';layer.type='button';layer.setAttribute('aria-label','Skip to the RTC sound choice');
+const skip=document.createElement('span');
+skip.className='jump';skip.textContent='Skip to RTC  →';
+layer.append(screen,skip);
 let gl=null;
 let portrait=innerWidth/innerHeight<1.06;
 let lawnName=portrait?'lawn-tall':'lawn';
@@ -186,22 +162,27 @@ headline.textContent='Setting the table…';
 const note=document.createElement('span');
 note.textContent='Thank you for your patience.';
 patience.append(headline,note);waiting.append(patience);
-waiting.append(skip.cloneNode(true));
+const skipWait=skip.cloneNode(true);skipWait.textContent='Skip  →';waiting.append(skipWait);
 listen(waiting,'click',exit);
-let start=0,frame=0,alarm,done=false,ar=1,center=[.59,.46],registered=false;
+// Stop at the wide lawn, before the C move begins at 4.98 seconds.
+const holdAt=4.72;
+let phase='montage';
+let start=0,frame=0,alarm,done=false,ar=1,center=[.59,.46];
 const clamp=x=>Math.max(0,Math.min(1,x));
 function ease(a,b,t){const p=clamp((t-a)/(b-a));return p*p*(3-2*p)}
 function exit(reason){
  if(done)return;
  done=true;ctrl.abort();clearTimeout(alarm);cancelAnimationFrame(frame);
- layer.remove();waiting.remove();body.classList.remove('rangoli','rangoli-loading');
+ if(dialog.open)dialog.close();
+ dialog.classList.remove('leaving');
+ layer.remove();waiting.remove();body.classList.remove('rangoli','rangoli-loading','rtc-choosing');
  for(const n of ['shade','copy','ui','lift'])body.style.removeProperty('--film-'+n);
  // Release the single-use context as a unit, including any pending shader compilation.
  const release=gl&&!gl.isContextLost()&&gl.getExtension('WEBGL_lose_context');
  if(release)release.loseContext();
  else if(gl&&!gl.isContextLost())for(const fn of dispose)fn();
  screen.width=screen.height=1;
- running=false;warm=[];
+ running=false;
  const missed=reason==='missed';
  if(!missed&&!preview&&!pageLeft)store('rtc-rangoli','1');
  if(!pageLeft&&nearHero()){
@@ -218,9 +199,9 @@ function exit(reason){
 }
 async function decode(name){
  const base='images/rangoli/'+name;
- const img=warm.find(a=>a.getAttribute('src')===base+'.avif')||new Image();
+ const img=new Image();
  img.decoding='async';img.fetchPriority='high';
- if(!img.getAttribute('src'))img.src=base+'.avif';
+ img.src=base+'.avif';
  try{await img.decode()}catch{
    if(done)return;
    img.src=base+'.webp';await img.decode();
@@ -679,9 +660,7 @@ function draw(t){
    gl.uniform1f(uniform.progress,progress);gl.uniform2fv(uniform.hero,center);
    gl.drawArrays(gl.TRIANGLES,0,3);
  }
- const end=ease(3.96,4.29,t)*(1-ease(4.97,5.24,t));
- closing.style.opacity=end;closing.style.transform='translateY('+(1-end)*9+'px)';
- skip.style.opacity=.95*(1-ease(5.11,5.45,t));
+ skip.style.opacity=.95*(1-ease(4.15,4.55,t));
  if(t>5.27){
    const intro=ease(5.72,6.18,t);
    body.style.setProperty('--film-shade',ease(5.59,6.04,t));
@@ -692,18 +671,51 @@ function draw(t){
  return true
 }
 let started=false,ready=false,pauseAt=null,previousFrame=-100;
+function hold(){
+ if(done||phase!=='montage')return;
+ clearTimeout(alarm);cancelAnimationFrame(frame);
+ phase='choice';
+ if(!draw(holdAt)){exit('missed');return}
+ body.classList.add('rtc-choosing');
+ if(typeof dialog.showModal!=='function'){choose('off');return}
+ dialog.showModal();
+}
+function choose(value){
+ if(done||phase!=='choice')return;
+ phase='zoom';
+ setSound(value);prepareVoice();
+ dialog.classList.add('leaving');
+ register();
+ start=performance.now()-holdAt*1000;
+ previousFrame=-100;
+ alarm=setTimeout(exit,2200);
+ frame=requestAnimationFrame(tick)
+}
+for(const button of dialog.querySelectorAll('[data-sound]')){
+ listen(button,'click',()=>choose(button.dataset.sound))
+}
+dialog.addEventListener('cancel',event=>{
+ event.preventDefault();choose('off')
+},{signal:ctrl.signal});
+function watchdog(){
+ if(phase==='montage'){try{hold()}catch(err){failed(err)}}
+ else if(phase==='zoom')exit()
+}
 function tick(stamp){
- if(done||pauseAt!==null)return;
+ if(done||pauseAt!==null||phase==='choice')return;
  try{
    if(!start){
-     start=stamp;clearTimeout(alarm);alarm=setTimeout(exit,6500)
+     start=stamp;clearTimeout(alarm);alarm=setTimeout(watchdog,5400)
    }
-   const t=Math.max(0,(stamp-start)/1000);
-   if(t>=6.2||scrollY>32){exit();return}
-   // Avoid rendering the full-screen shader at 120–240 Hz on high-refresh displays.
+   const t=Math.max(phase==='zoom'?holdAt:0,(stamp-start)/1000);
+   if(scrollY>32){exit();return}
+   if(phase==='montage'&&t>=holdAt){hold();return}
+   if(phase==='zoom'&&dialog.open&&t>=4.94){
+     dialog.close();body.classList.remove('rtc-choosing')
+   }
+   if(t>=6.2){exit();return}
    if(stamp-previousFrame<12){frame=requestAnimationFrame(tick);return}
    previousFrame=stamp;
-   if(t>4.7&&!registered){registered=true;register()}
    if(!draw(t)){exit('missed');return}
    frame=requestAnimationFrame(tick)
  }catch(err){failed(err)}
@@ -712,6 +724,10 @@ function failed(err){
  if(done)return;
  console.warn('RTC intro unavailable',err.message);
  exit('missed');
+}
+function refreshSize(){
+ size();
+ if(!done&&phase==='choice')draw(holdAt)
 }
 function resize(){
  const tall=innerWidth/innerHeight<1.06;
@@ -722,10 +738,10 @@ function resize(){
      if(done||next!==lawnName)return;
      images[8]=img;portrait=tall;
      if(!ctx)uploadLawn();
-     size();
+     refreshSize();
    }).catch(failed);
  }
- if(layer.isConnected)size();
+ if(layer.isConnected)refreshSize();
 }
 function startVisible(){
  if(done||!ready||started||document.hidden||!innerWidth||!innerHeight)return;
@@ -737,13 +753,14 @@ function startVisible(){
  resize();
  if(done)return;
 
- listen(layer,'click',exit);
+ listen(layer,'click',()=>{if(phase==='montage')hold()});
  if(manual||document.activeElement===body)layer.focus({preventScroll:true});
  start=0;
- alarm=setTimeout(exit,7000);
+ alarm=setTimeout(watchdog,5700);
  draw(0);frame=requestAnimationFrame(tick)
 }
 function visibility(){
+ if(phase==='choice')return;
  if(document.hidden){
    clearTimeout(alarm);
    if(started&&pauseAt===null){pauseAt=performance.now();cancelAnimationFrame(frame)}
@@ -753,7 +770,7 @@ function visibility(){
    const now=performance.now();
    if(start)start+=now-pauseAt;
    pauseAt=null;
-   alarm=setTimeout(exit,start?Math.max(300,6500-(now-start)):7000);
+   alarm=setTimeout(watchdog,start?Math.max(400,(phase==='zoom'?6700:5400)-(now-start)):5700);
    frame=requestAnimationFrame(tick);
  }
 }
@@ -824,13 +841,18 @@ async function begin(){
  }
  ready=true;startVisible();
 }
-for(const key of ['touchmove','pagehide','hashchange'])listen(window,key,exit);
-listen(window,'wheel',e=>{if(e.deltaY||e.deltaX)exit()});
-listen(window,'keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['Escape',' ','Enter','Tab','ArrowDown','PageDown'].includes(e.key))exit()});
+for(const key of ['pagehide','hashchange'])listen(window,key,exit);
+listen(window,'scroll',()=>{if(scrollY>32)exit()});
+listen(window,'touchmove',()=>{if(!dialog.open&&phase==='montage')exit()});
+listen(window,'wheel',e=>{if(!dialog.open&&phase==='montage'&&(e.deltaY||e.deltaX))exit()});
+listen(window,'keydown',e=>{
+ if(phase!=='montage'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(['Escape','Tab','ArrowDown','PageDown'].includes(e.key))exit()
+});
 listen(window,'resize',()=>{if(!started)startVisible();else if(innerHeight&&innerWidth)resize()});
 listen(document,'visibilitychange',visibility);
 listen(document,'DOMContentLoaded',register);
-listen(screen,'webglcontextlost',useCanvas);
+listen(screen,'webglcontextlost',()=>{useCanvas();if(phase==='choice')draw(holdAt)});
 listen(reduce,'change',exit);
 begin().catch(failed);
 }

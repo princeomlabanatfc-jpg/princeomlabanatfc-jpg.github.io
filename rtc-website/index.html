@@ -5,7 +5,7 @@
 <meta name="google-site-verification" content="RkJxq8l0TFuV9D9Shwr-7R7DtLeUv9JfZ1YkZdvPsps" />
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="preload" href="rangoli.js?v=5" as="script">
+<link rel="preload" href="rangoli.js?v=6" as="script">
 <link rel="icon" type="image/png" sizes="192x192" href="images/rtc-logo.png">
 <link rel="apple-touch-icon" href="images/rtc-logo.png">
 <meta name="referrer" content="no-referrer">
@@ -53,7 +53,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="homepage.css?v=rtc6">
 <link rel="stylesheet" href="site.css?v=rtc6">
-<link rel="stylesheet" href="celebration.css?v=smooth1">
+<link rel="stylesheet" href="celebration.css?v=lawn1">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -70,12 +70,12 @@
 </head>
 <body class="celebration">
 <dialog class="sound-choice" id="rtc-entry" aria-labelledby="sound-title" aria-describedby="sound-help">
-  <div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <h2 id="sound-title">Enter with sound?</h2>
-  <p id="sound-help">Hear a short welcome when the homepage opens and enjoy our event films with sound.</p>
+  <div class="entry-caption" aria-hidden="true">Outdoor Catering</div>
+  <h2 id="sound-title" tabindex="-1" autofocus>Enter with sound?</h2>
+  <p id="sound-help">For the welcome message and event films.</p>
   <div class="entry-actions">
-    <button type="button" data-sound="on">Sound on</button>
-    <button type="button" data-sound="off">Stay muted</button>
+    <button type="button" data-sound="on"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound on</button>
+    <button type="button" data-sound="off"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg>Stay muted</button>
   </div>
 </dialog>
 <aside id="rtc-invite" hidden aria-label="Intro invitation">
@@ -86,7 +86,7 @@
   </div>
 </aside>
 <button type="button" id="rtc-greeting" hidden>Play welcome</button>
-<script src="rangoli.js?v=5" async></script>
+<script src="rangoli.js?v=6" async></script>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- SCROLL PROGRESS -->
