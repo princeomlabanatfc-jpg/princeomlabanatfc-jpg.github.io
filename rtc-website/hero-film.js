@@ -105,7 +105,13 @@
       track.scrollBy({left:event.key === 'ArrowRight' ? amount : -amount, behavior:motion.matches ? 'instant' : 'smooth'});
     });
     track.tabIndex = 0;
-    track.setAttribute('aria-label', track.closest('section').querySelector('h2').textContent);
+    track.setAttribute('role', 'group');
+    if (!track.hasAttribute('aria-label')) {
+      const label = track.matches('.faq-cats') ? 'Question categories' :
+        track.matches('.faq-list') ? 'Frequently asked questions' :
+        track.matches('.mg') ? 'Menu selections' : track.closest('section').querySelector('h2').textContent;
+      track.setAttribute('aria-label', label);
+    }
   }
 })();
 
