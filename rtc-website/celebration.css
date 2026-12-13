@@ -549,7 +549,7 @@ footer .fq {animation:sign-light 5s ease-in-out infinite alternate}
 }
 
 /* Keep RTC's compact phone layout and its original black and gold surfaces. */
-#spb {width:100%;transform-origin:left;transition:none}
+#spb {width:100%;transform:scaleX(0);transform-origin:left;transition:none}
 #scrollProg {display:none}
 #about .ap[data-img="3"] .abl {line-height:1.55;letter-spacing:.12em}
 #about .ap[data-img="3"] .bg {font-size:.64rem;letter-spacing:.18rem;padding:.85rem 2rem;min-height:0}
@@ -826,7 +826,7 @@ footer .fq {animation:sign-light 5s ease-in-out infinite alternate}
 
 /* Let distant sections skip layout and painting until the browser approaches them.
    Reserve the content box, then remember the measured height after the first visit. */
-#events, #cmpSec, #packages, #menu, #live, #chef, #tasting, #guarantee, #custom, #faq, #rtc-films {
+#events, #cmpSec, #packages, #menu, #live, #chef, #tasting, #guarantee, #custom, #faq, #inquiry, #customer-review, #rtc-films, footer {
   content-visibility:auto;
   contain-intrinsic-block-size:auto var(--reserve, 520px);
 }
@@ -834,6 +834,13 @@ footer .fq {animation:sign-light 5s ease-in-out infinite alternate}
 #menu {--reserve:750px}
 #live {--reserve:850px}
 #rtc-films {--reserve:660px}
+#inquiry {--reserve:700px}
+#customer-review {--reserve:380px}
+@media (max-width:768px) {
+  #inquiry {--reserve:980px}
+  footer {--reserve:740px}
+}
+#menu #mGrid[aria-busy]:empty {display:block!important;min-height:21rem}
 @media print {
-  main > section, #rtc-films {content-visibility:visible!important}
+  main > section, #rtc-films, #customer-review, footer {content-visibility:visible!important}
 }

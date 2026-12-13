@@ -47,6 +47,11 @@ function renderMenu() {
   });
   grid.replaceChildren(...cards);
   if (menuReady) grid.scrollLeft = 0;
+  else {
+    grid.removeAttribute('aria-busy');
+    menuReady = true;
+    menuObserver.disconnect();
+  }
   grid.dispatchEvent(new Event('menu-rendered'));
 }
 
@@ -63,8 +68,17 @@ function swTab(category, button) {
   }
 }
 dishSearch.addEventListener('input', renderMenu);
-swTab('all', document.querySelector('#mts button'));
-menuReady = true;
+// The text menu and search data are in the page. Build the photo cards as
+// the visitor approaches, or immediately on search, filtering or printing.
+function prepareMenu() {
+  if (!menuReady) swTab('all', document.querySelector('#mts button'));
+}
+const menuObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) prepareMenu();
+}, {rootMargin:'1800px 0px'});
+menuObserver.observe(document.getElementById('menu'));
+document.getElementById('menu').addEventListener('focusin', prepareMenu, {once:true});
+window.addEventListener('beforeprint', prepareMenu, {once:true});
 
 /* ═══════════════════════════════════════
    CLICK RIPPLE
@@ -92,7 +106,8 @@ function watchSections() {
   }, {rootMargin:'-' + inset + 'px 0px'});
   sectionLinks.forEach(({section}) => sectionWatch.observe(section));
 }
-watchSections();
+// Read viewport geometry after the first layout, without interrupting DOM setup.
+window.addEventListener('pageshow', watchSections);
 window.addEventListener('resize',watchSections);
 function updateProgress() {
   const limit = document.documentElement.scrollHeight - innerHeight;
@@ -100,13 +115,7 @@ function updateProgress() {
   navBar.classList.toggle('sc', scrollY > 50);
 }
 window.addEventListener('scroll', updateProgress, {passive:true});
-updateProgress();
-
-/* ═══════════════════════════════════════
-   REVEAL OBSERVER
-═══════════════════════════════════════ */
-const ro=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');ro.unobserve(e.target);}});},{threshold:.08});
-document.querySelectorAll('.rv,.rvl,.rvr,.stg').forEach(el=>ro.observe(el));
+new ResizeObserver(updateProgress).observe(document.body);
 
 /* ═══════════════════════════════════════
    NAV / MOBILE / THEME
@@ -289,43 +298,6 @@ function filterFAQ(cat,btn){
   });
 }
 
-
-/* ═══════════════════════════════════════════════
-   V21 — COMPLETE JS UPGRADE
-═══════════════════════════════════════════════ */
-
-/* ── INTERSECTION OBSERVER — section reveal + shimmer + line draw ── */
-(function(){
-  if(!window.IntersectionObserver)return;
-  var revObs=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){
-        e.target.classList.add('vis');
-        revObs.unobserve(e.target);
-      }
-    });
-  },{threshold:0.12});
-
-  var shimObs=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){e.target.classList.add('shimmer');}
-      else{e.target.classList.remove('shimmer');}
-    });
-  },{threshold:0.1});
-
-  var lineObs=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){
-        e.target.classList.add('drawn');
-        lineObs.unobserve(e.target);
-      }
-    });
-  },{threshold:0.3});
-
-  document.querySelectorAll('.rv,.rvl,.rvr').forEach(function(el){revObs.observe(el);});
-  document.querySelectorAll('.sec').forEach(function(el){shimObs.observe(el);});
-  document.querySelectorAll('.gold-line-draw').forEach(function(el){lineObs.observe(el);});
-})();
 
 /* ── CUSTOM 404 CHECK ── */
 (function(){
