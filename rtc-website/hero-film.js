@@ -25,7 +25,7 @@
     const ticket = ++revision;
     toggle.hidden = motion.matches;
     if (motion.matches || navigator.connection?.saveData || document.body.classList.contains('motion-paused') ||
-        !heroVisible || document.hidden || document.body.classList.contains("rangoli")) return;
+        !heroVisible || document.hidden || document.body.matches('.rtc-choosing,.rangoli-loading,.rangoli')) return;
     timer = setTimeout(() => changePhoto(photoIndex + 1, ticket), 4600);
   }
   async function changePhoto(target, ticket) {
@@ -161,38 +161,36 @@
       video.addEventListener('error', () => { video.src = src; }, {once:true});
     }
   }
-  const soundDialog = document.getElementById('event-sound-choice');
-  // Ask once on entering the film gallery on each page load. Always start muted.
-  let eventSound = false;
-  let promptPending = true;
-  const settings = document.querySelector(".sound-settings");
+  const settings = document.querySelector('.sound-settings');
   const policyMuted = new WeakSet();
+  let eventSound = false;
   function rememberSound(enabled) {
-    promptPending = false;
     eventSound = enabled;
     settings.textContent = enabled ? 'Sound on' : 'Sound off';
+    settings.setAttribute('aria-pressed', String(enabled));
+    const value = enabled ? 'on' : 'off';
+    if (document.body.dataset.rtcSound !== value) {
+      document.body.dataset.rtcSound = value;
+      document.dispatchEvent(new Event('rtc-film-sound'));
+    }
   }
-  function chooseSound(enabled) {
+  function applySound(enabled) {
     rememberSound(enabled);
-    videos.forEach(video => { video.muted = !enabled; });
-    if (typeof soundDialog.close === 'function') soundDialog.close();
-    else soundDialog.removeAttribute('open');
-    selectFilm();
+    videos.forEach(video => {
+      policyMuted.delete(video);
+      video.muted = !enabled;
+    });
   }
-  videos.forEach(video => { video.muted = !eventSound; });
-  function askSound() {
-    promptPending = false;
-    if (soundDialog.open) return;
-    if (typeof soundDialog.showModal === 'function') soundDialog.showModal();
-    else soundDialog.setAttribute('open', '');
-  }
-  soundDialog.querySelectorAll('[data-sound]').forEach(button => {
-    button.addEventListener('click', () => chooseSound(button.dataset.sound === 'on'));
+  // The entry choice is shared with the gallery. The film control toggles directly.
+  const syncSound = () => applySound(document.body.dataset.rtcSound === 'on');
+  if (document.body.dataset.rtcSound) syncSound();
+  else videos.forEach(video => {video.muted = true;});
+  document.addEventListener('rtc-sound', syncSound);
+  settings.addEventListener('click', () => {
+    applySound(!eventSound);
+    if (current && !current.paused) start(current);
+    else selectFilm();
   });
-  soundDialog.addEventListener('cancel', event => { event.preventDefault(); chooseSound(false); });
-  settings.addEventListener('click', askSound);
-  // Let anchor navigation and form validation finish before asking for sound.
-  let promptTimer;
   let inView = false;
   let near = false;
   let current = null;
@@ -242,6 +240,7 @@
     video.muted = !eventSound;
     video.play().catch(error => {
       if (error.name !== 'NotAllowedError' || generation !== token || video.muted) return;
+      rememberSound(false);
       policyMuted.add(video);
       video.muted = true;
       video.play().catch(() => {});
@@ -252,7 +251,7 @@
       if (current) activate(null);
       return;
     }
-    if (promptPending || soundDialog.open || reduceMotion.matches || (current && !fromScroll)) return;
+    if (reduceMotion.matches || (current && !fromScroll)) return;
     const video = selectedVideo();
     if (video === current || video === userPaused) return;
     userPaused = null;
@@ -275,7 +274,6 @@
       if (eventSound === video.muted) rememberSound(!video.muted);
     });
     playButton.addEventListener('click', () => {
-      if (promptPending) { askSound(); return; }
       clearTimeout(settleTimer);
       userPaused = null;
       start(video);
@@ -311,25 +309,16 @@
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => selectFilm(true), 150);
   }, {passive:true});
-  function schedulePrompt() {
-    clearTimeout(promptTimer);
-    if (inView && promptPending && !document.hidden) {
-      promptTimer = setTimeout(() => {
-        if (inView && promptPending && !document.hidden) askSound();
-      }, 300);
-    }
-  }
   new IntersectionObserver(entries => {
     const entry = entries[entries.length - 1];
     inView = entry.isIntersecting && entry.intersectionRatio >= .25;
-    schedulePrompt();
     selectFilm();
   }, {threshold:0.25}).observe(rail);
   new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting;
     prepareNext();
   }, {rootMargin:'350px 0px'}).observe(rail);
-  document.addEventListener('visibilitychange', () => { schedulePrompt(); selectFilm(); prepareNext(); });
+  document.addEventListener('visibilitychange', () => { selectFilm(); prepareNext(); });
   // Observe individual cards so a jump or filter change immediately promotes its photos.
   const mediaObserver = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
@@ -367,6 +356,15 @@
     menu.querySelectorAll('img[data-photo]').forEach(el => mediaObserver.unobserve(el));
   });
   menu.addEventListener('menu-rendered', () => observeMedia(menu));
-  observeMedia(document);
+  // Defer offscreen photos during entry. Deep links and scrolling still work immediately.
+  let observing = false;
+  function beginMedia() {
+    if (observing || document.body.matches('.rtc-choosing,.rangoli-loading,.rangoli')) return;
+    observing = true;
+    observeMedia(document);
+    document.removeEventListener('rtc-served', beginMedia);
+  }
+  document.addEventListener('rtc-served', beginMedia);
+  beginMedia();
 
 })();

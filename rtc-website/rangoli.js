@@ -4,34 +4,154 @@
 'use strict';
 const body=document.body,reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const preview=location.protocol==='file:'||new URLSearchParams(location.search).has('preview');
-if(!body||location.hash)return;
-let running=false,played=false,replay;
+if(!body)return;
+const dialog=document.getElementById('rtc-entry');
+const offer=document.getElementById('rtc-invite');
+const voiceButton=document.getElementById('rtc-greeting');
+const atHome=()=>!location.hash||location.hash==='#hero';
+const nearHero=()=>atHome()&&scrollY<=32;
+const read=key=>{try{return sessionStorage.getItem(key)}catch{return null}};
+const store=(key,value)=>{try{sessionStorage.setItem(key,value)}catch{}};
+const limit=10000;
+let sound=preview?null:read('rtc-sound');
+let running=false,played=false,replay,requested=false,voice,spoken=false,offerTimer;
+let warm=[],pageLeft=false;
+const update=()=>document.dispatchEvent(new Event('rtc-served'));
+function setSound(value){
+ sound=value;body.dataset.rtcSound=value;
+ if(!preview)store('rtc-sound',value);
+ document.dispatchEvent(new Event('rtc-sound'));
+}
+function stopVoice(){
+ if(voice)voice.pause();
+ voiceButton.hidden=true;
+}
+function prepareVoice(){
+ if(voice||sound!=='on'||spoken)return;
+ voice=new Audio();
+ voice.preload='auto';voice.src='media/welcome.mp3';
+ voice.addEventListener('ended',()=>{voiceButton.hidden=true;refreshControl()});
+ voice.addEventListener('playing',()=>{
+   if(!nearHero()||document.hidden||running||sound!=='on'){stopVoice();return}
+   voiceButton.textContent='Mute welcome';
+   voiceButton.hidden=false;
+ });
+ voice.addEventListener('error',()=>{voiceButton.hidden=true});
+}
+function welcome(){
+ if(spoken||sound!=='on'||!nearHero()||pageLeft||running)return;
+ if(document.hidden){
+   document.addEventListener('visibilitychange',welcome,{once:true});return
+ }
+ prepareVoice();spoken=true;
+ voice.play().catch(error=>{
+   if(error.name==='NotAllowedError'&&nearHero()&&!running&&sound==='on'){
+     voiceButton.textContent='Play welcome';voiceButton.hidden=false;
+   }
+ });
+}
+voiceButton.addEventListener('click',()=>{
+ if(voice&&!voice.paused){stopVoice();setSound('off')}
+ else{spoken=false;welcome()}
+});
+document.addEventListener('rtc-film-sound',()=>{
+ sound=body.dataset.rtcSound;
+ if(!preview)store('rtc-sound',sound);
+ if(sound==='off')stopVoice()
+});
 function refreshControl(){
  if(replay){
-   replay.hidden=running||scrollY>32||!!location.hash;
+   replay.hidden=running||!nearHero()||dialog.open||!offer.hidden||!voiceButton.hidden;
    replay.textContent=played?'Replay intro':'Play intro';
  }
 }
+function hideInvite(){
+ clearTimeout(offerTimer);offerTimer=0;offer.hidden=true;refreshControl()
+}
+function invite(){
+ if(requested||pageLeft||!nearHero()||(!preview&&read('rtc-intro-declined')))return;
+ clearTimeout(offerTimer);
+ offerTimer=setTimeout(()=>{
+   if(!nearHero()||running||pageLeft||dialog.open)return;
+   offer.hidden=false;refreshControl()
+ },sound==='on'?2300:550);
+}
+offer.querySelector('[data-dismiss]').addEventListener('click',()=>{
+ if(!preview)store('rtc-intro-declined','1');
+ hideInvite()
+});
+offer.querySelector('[data-watch]').addEventListener('click',()=>{
+ requested=true;hideInvite();play(true)
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!offer.hidden)hideInvite()
+});
+function leaveHero(){
+ if(!nearHero()){
+   hideInvite();stopVoice();
+   if(dialog.open)dialog.close();
+   body.classList.remove('rtc-choosing');update();
+ }
+ refreshControl()
+}
+window.addEventListener('scroll',()=>{
+ if(scrollY>32&&(!offer.hidden||offerTimer||!voiceButton.hidden||dialog.open))leaveHero();
+ refreshControl()
+},{passive:true});
+window.addEventListener('hashchange',leaveHero);
+window.addEventListener('pagehide',()=>{pageLeft=true;hideInvite();stopVoice()});
+window.addEventListener('pageshow',()=>{pageLeft=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
 if(preview){
  replay=document.createElement('button');replay.id='rangoli-replay';replay.type='button';
- replay.addEventListener('click',()=>play(true));body.prepend(replay);
- window.addEventListener('scroll',refreshControl,{passive:true});
- window.addEventListener('hashchange',refreshControl);
- refreshControl();
+ replay.addEventListener('click',()=>{requested=true;hideInvite();play(true)});
+ body.prepend(replay);
 }
+if(sound)body.dataset.rtcSound=sound;
+if(!atHome()){refreshControl();return}
+const prefersStill=()=>reduce.matches||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
+const viewed=!!(!preview&&read('rtc-rangoli'));
+const direct=()=>prefersStill()||location.hash==='#hero'||viewed||
+ (!preview&&performance.getEntriesByType('navigation')[0]?.type==='back_forward');
+function enter(value){
+ if(dialog.open)dialog.close();
+ body.classList.remove('rtc-choosing');
+ setSound(value);
+ if(!nearHero()){update();return}
+ prepareVoice();
+ if(direct()){
+   update();
+   welcome();
+   if(!viewed)invite();
+   refreshControl()
+ }else play(false);
+}
+dialog.querySelectorAll('[data-sound]').forEach(button=>{
+ button.addEventListener('click',()=>enter(button.dataset.sound))
+});
+dialog.addEventListener('cancel',e=>{e.preventDefault();enter('off')});
 function auto(){
  if(document.hidden){document.addEventListener('visibilitychange',auto,{once:true});return}
- if(reduce.matches||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
- if(!preview){
-   if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')return;
-   try{if(sessionStorage.getItem('rtc-rangoli'))return}catch{}
+ if(!nearHero())return;
+ if(sound){enter(sound);return}
+ body.classList.add('rtc-choosing');
+ if(typeof dialog.showModal!=='function'){enter('off');return}
+ dialog.showModal();refreshControl();update();
+ // Use the decision time to fetch just the two pictures for this viewport.
+ if(!direct()){
+   warm=['menu',innerWidth/innerHeight<1.06?'lawn-tall':'lawn'].map(name=>{
+     const img=new Image();img.decoding='async';img.fetchPriority='high';
+     img.src='images/rangoli/'+name+'.avif';
+     return img
+   })
  }
- if(!location.hash&&scrollY<3)play(false);
 }
 auto();
+
+
 function play(manual){
 if(running)return;
-running=true;refreshControl();
+running=true;stopVoice();refreshControl();
 const ctrl=new AbortController(),listen=(obj,e,fn)=>obj.addEventListener(e,fn,{signal:ctrl.signal,passive:true});
 const layer=document.createElement('button');
 let screen=document.createElement('canvas'),ctx=null;
@@ -46,26 +166,49 @@ let portrait=innerWidth/innerHeight<1.06;
 let lawnName=portrait?'lawn-tall':'lawn';
 const dispose=[],uniform={},images=[];
 const waiting=document.createElement('button');
-waiting.type='button';waiting.id='rangoli-wait';waiting.setAttribute('aria-label','Skip intro');
+waiting.type='button';waiting.id='rangoli-wait';waiting.setAttribute('aria-label','Loading intro. Skip to homepage');
+const patience=document.createElement('span');
+patience.className='rtc-loading-copy';patience.setAttribute('role','status');
+const headline=document.createElement('strong');
+headline.textContent='Setting the table…';
+const note=document.createElement('span');
+note.textContent='Thank you for your patience.';
+patience.append(headline,note);waiting.append(patience);
 waiting.append(skip.cloneNode(true));
 listen(waiting,'click',exit);
 let start=0,frame=0,alarm,done=false,ar=1,center=[.59,.46],registered=false;
 const clamp=x=>Math.max(0,Math.min(1,x));
 function ease(a,b,t){const p=clamp((t-a)/(b-a));return p*p*(3-2*p)}
-function exit(){
+function exit(reason){
  if(done)return;
  done=true;ctrl.abort();clearTimeout(alarm);cancelAnimationFrame(frame);
  layer.remove();waiting.remove();body.classList.remove('rangoli','rangoli-loading');
  for(const n of ['shade','copy','ui','lift'])body.style.removeProperty('--film-'+n);
- for(const fn of dispose)fn();
+ // Release the single-use context as a unit, including any pending shader compilation.
+ const release=gl&&!gl.isContextLost()&&gl.getExtension('WEBGL_lose_context');
+ if(release)release.loseContext();
+ else if(gl&&!gl.isContextLost())for(const fn of dispose)fn();
  screen.width=screen.height=1;
- running=false;refreshControl();
+ running=false;warm=[];
+ const missed=reason==='missed';
+ if(!missed&&!preview&&!pageLeft)store('rtc-rangoli','1');
+ if(!pageLeft&&nearHero()){
+   welcome();
+   if(missed&&!manual)invite();
+   if(missed&&manual){
+     offer.querySelector('p').textContent='The intro couldn’t load. Try again?';
+     offer.querySelector('[data-watch]').textContent='Try again';
+     offer.hidden=false;
+   }
+ }
+ refreshControl();
  document.dispatchEvent(new Event('rtc-served'));
 }
 async function decode(name){
- const img=new Image();img.decoding='async';img.fetchPriority='high';
  const base='images/rangoli/'+name;
- img.src=base+'.avif';
+ const img=warm.find(a=>a.getAttribute('src')===base+'.avif')||new Image();
+ img.decoding='async';img.fetchPriority='high';
+ if(!img.getAttribute('src'))img.src=base+'.avif';
  try{await img.decode()}catch{
    if(done)return;
    img.src=base+'.webp';await img.decode();
@@ -482,7 +625,7 @@ function register(){
 }
 function size(){
  const w=layer.clientWidth,h=layer.clientHeight;
- if(!w||!h){exit();return}
+ if(!w||!h){exit('missed');return}
  ar=w/h;
  const scale=Math.min(2,devicePixelRatio||1,1750/Math.max(w,h));
  screen.width=Math.round(w*scale);screen.height=Math.round(h*scale);
@@ -525,14 +668,14 @@ function tick(stamp){
    if(stamp-previousFrame<12){frame=requestAnimationFrame(tick);return}
    previousFrame=stamp;
    if(t>4.7&&!registered){registered=true;register()}
-   if(!draw(t)){exit();return}
+   if(!draw(t)){exit('missed');return}
    frame=requestAnimationFrame(tick)
  }catch(err){failed(err)}
 }
 function failed(err){
  if(done)return;
  console.warn('RTC intro unavailable',err.message);
- exit();
+ exit('missed');
 }
 function resize(){
  const tall=innerWidth/innerHeight<1.06;
@@ -550,16 +693,16 @@ function resize(){
 }
 function startVisible(){
  if(done||!ready||started||document.hidden||!innerWidth||!innerHeight)return;
- if(scrollY>32||location.hash){exit();return}
+ if(!nearHero()){exit();return}
  started=true;played=true;clearTimeout(alarm);
  waiting.replaceWith(layer);body.classList.remove('rangoli-loading');
  body.classList.add('rangoli','rangoli-ready');
  document.dispatchEvent(new Event('rtc-served'));
  resize();
  if(done)return;
- if(!preview)try{sessionStorage.setItem('rtc-rangoli','1')}catch{}
+
  listen(layer,'click',exit);
- if(manual)layer.focus({preventScroll:true});
+ if(manual||document.activeElement===body)layer.focus({preventScroll:true});
  start=performance.now();
  alarm=setTimeout(exit,6500);
  draw(0);frame=requestAnimationFrame(tick)
@@ -569,7 +712,7 @@ function visibility(){
    clearTimeout(alarm);
    if(started&&pauseAt===null){pauseAt=performance.now();cancelAnimationFrame(frame)}
  }else if(!started){
-   alarm=setTimeout(exit,preview?12000:5000);startVisible();
+   alarm=setTimeout(()=>exit('missed'),limit);startVisible();
  }else if(pauseAt!==null){
    const now=performance.now();
    start+=now-pauseAt;pauseAt=null;
@@ -579,8 +722,9 @@ function visibility(){
 }
 async function begin(){
  body.classList.add('rangoli-loading');
- body.prepend(waiting);
- alarm=setTimeout(exit,preview?12000:5000);
+ body.prepend(waiting);update();
+ waiting.focus({preventScroll:true});
+ alarm=setTimeout(()=>exit('missed'),limit);
  const menu=loadMenu();
  const garden=decode(lawnName).then(img=>{if(!done)images[8]=img});
  // Fetch the photos in parallel with graphics setup, including a cold GPU start.

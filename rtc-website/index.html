@@ -5,7 +5,7 @@
 <meta name="google-site-verification" content="RkJxq8l0TFuV9D9Shwr-7R7DtLeUv9JfZ1YkZdvPsps" />
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="preload" href="rangoli.js?v=3" as="script">
+<link rel="preload" href="rangoli.js?v=4" as="script">
 <link rel="icon" type="image/png" sizes="192x192" href="images/rtc-logo.png">
 <link rel="apple-touch-icon" href="images/rtc-logo.png">
 <meta name="referrer" content="no-referrer">
@@ -53,7 +53,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="homepage.css?v=rtc6">
 <link rel="stylesheet" href="site.css?v=rtc6">
-<link rel="stylesheet" href="celebration.css?v=rangoli2">
+<link rel="stylesheet" href="celebration.css?v=welcome1">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -69,14 +69,24 @@
 </script>
 </head>
 <body class="celebration">
-<script src="rangoli.js?v=3" async></script>
-<dialog class="sound-choice" id="event-sound-choice" aria-labelledby="sound-title" aria-describedby="sound-help">
+<dialog class="sound-choice" id="rtc-entry" aria-labelledby="sound-title" aria-describedby="sound-help">
   <div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <h2 id="sound-title">Enter with sound?</h2>
-  <p id="sound-help">Choose how the event films play. You can change this above the films.</p>
-  <button type="button" data-sound="on">Enable sound</button>
-  <button type="button" data-sound="off">Keep muted</button>
+  <p id="sound-help">Hear a short welcome when the homepage opens and enjoy our event films with sound.</p>
+  <div class="entry-actions">
+    <button type="button" data-sound="on">Sound on</button>
+    <button type="button" data-sound="off">Stay muted</button>
+  </div>
 </dialog>
+<aside id="rtc-invite" hidden aria-label="Intro invitation">
+  <p role="status">Would you like to watch our intro?</p>
+  <div class="entry-actions">
+    <button type="button" data-watch>Watch intro</button>
+    <button type="button" data-dismiss>Not now</button>
+  </div>
+</aside>
+<button type="button" id="rtc-greeting" hidden>Play welcome</button>
+<script src="rangoli.js?v=4" async></script>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- SCROLL PROGRESS -->
@@ -567,7 +577,7 @@
 <section class="review-panel" id="customer-review"><h2>How was your RTC event?</h2><p>Share your experience with other hosts. Draft your review here, then copy it and publish it yourself on Google Maps.</p><label for="event-review">Your review</label><textarea id="event-review" rows="3" maxlength="2000"></textarea><div><button type="button" id="copy-review">Copy review</button> <a href="https://g.page/r/CViJvtzy96qfEAE/review" target="_blank" rel="noopener noreferrer">Write a Google review</a></div><small role="status" id="copy-status"></small></section>
 <section id="rtc-films" class="event-films" aria-labelledby="event-films-title">
   <h2 id="event-films-title">RTC event films</h2>
-  <button type="button" class="sound-settings" aria-haspopup="dialog">Film sound</button>
+  <button type="button" class="sound-settings" aria-label="Event film sound" aria-pressed="false">Sound off</button>
   <div class="film-rail" tabindex="0" role="region" aria-label="Browse event films">
       <figure class="event-film"><video controls playsinline preload="none" data-poster="media/events/1st.webp" src="media/events/1st.mp4?v=compact" aria-label="RTC event film 1"></video><figcaption>Event film 01</figcaption></figure>
       <figure class="event-film"><video controls playsinline preload="none" data-poster="media/events/2nd.webp" src="media/events/2nd.mp4?v=compact" aria-label="RTC event film 2"></video><figcaption>Event film 02</figcaption></figure>
@@ -638,7 +648,7 @@
 
 <script src="site.js?v=rtc7" defer></script>
 <script src="catering-assistant.js?v=rtc6" defer></script>
-<script src="hero-film.js?v=rangoli2" defer></script>
+<script src="hero-film.js?v=welcome1" defer></script>
 <script src="celebration.js?v=rtc6" defer></script>
 <script src="event-locations.js?v=20261205" defer fetchpriority="low"></script>
 </body>
