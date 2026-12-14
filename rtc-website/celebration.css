@@ -955,3 +955,32 @@ html:has(#rtc-entry[open]){overflow:hidden}
   #rtc-entry p{font-size:12px;margin:7px 0 14px}
 }
 @media(prefers-reduced-motion:reduce){#rtc-entry[open],#rtc-entry::backdrop{animation:none}}
+
+/* The film and its matched final photograph share a crop. */
+#rangoli :is(video,.rtc-lawn){
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;
+ pointer-events:none
+}
+#rtc-buffer{position:fixed;inset:0;pointer-events:none;opacity:0;width:100%;height:100%;overflow:hidden}
+#rtc-buffer :is(img,video){position:absolute;inset:0;width:100%;height:100%}
+#rtc-buffer .rtc-lawn,#rangoli .rtc-lawn{opacity:0;transition:opacity .16s linear}
+#rangoli.on-lawn .rtc-lawn{opacity:1}
+#rangoli video{background:#0b0907}
+#rangoli .jump{transition:opacity .18s}
+#rangoli.on-lawn .jump{opacity:0}
+
+#rangoli-wait{z-index:2000001}
+#rangoli-wait.tap-to-play .rtc-loading-copy:before{display:none}
+@media(max-aspect-ratio:42/100){
+ #rangoli :is(video,.rtc-lawn){object-fit:fill;width:113%;left:-6.5%;right:auto}
+}
+
+@media(min-aspect-ratio:22/10){
+ #rangoli :is(video,.rtc-lawn){object-position:50% 61%}
+}
+@media(max-height:550px) and (orientation:portrait){
+ #rtc-entry{bottom:max(3dvh,env(safe-area-inset-bottom))}
+ #rtc-entry .entry-caption{display:none}
+ #rtc-entry h2{font-size:24px}
+ #rtc-entry p{margin:5px 0 10px}
+}
