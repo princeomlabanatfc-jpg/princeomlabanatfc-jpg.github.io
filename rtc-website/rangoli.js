@@ -217,7 +217,7 @@ function untilLoaded(){
    };
    for(const key of ['loadeddata','progress','canplay','canplaythrough','suspend'])listen(video,key,check);
    listen(video,'error',reject);
-   video.src=base+format+tier+'.mp4'+version
+   video.src=base+format+tier+'.mp4'+(tier==='-hd'?'?v=clarity2':version)
  })
 }
 async function resume(){
