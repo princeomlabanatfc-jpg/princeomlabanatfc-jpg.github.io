@@ -1,0 +1,34 @@
+/* A single voice button stays in the existing fixed navigation. */
+#nav #voice-guide {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;
+  border-radius:26px;border:1px solid #d9b87573;color:#e5cfaa;
+  min-height:44px;padding:0 15px;background:#191611;
+  font:600 12px/1 var(--fu);cursor:pointer;white-space:nowrap;
+}
+#nav #voice-guide[aria-pressed=true] {color:#ffdf9a;border-color:#e4b257a6;background:#2a2113}
+#voice-guide[aria-pressed=false] .vg-waves,#voice-guide[aria-pressed=true] .vg-cross {display:none}
+#nav #voice-guide:focus-visible {outline:2px solid #ffedb9;outline-offset:3px}
+#voice-guide[data-speaking] .vg-waves {animation:rtc-speaking 1.1s ease-in-out infinite alternate}
+@keyframes rtc-speaking {to{opacity:.32}}
+#nav #voice-guide:hover {border-color:#f6cf89}
+@media(min-width:769px) and (max-width:1199px){
+  .celebration #nav,.celebration #nav.sc {gap:1rem;padding-inline:3vw}
+  #nav .nlinks {gap:1.25vw}
+  #nav .nlinks a {font-size:clamp(9px,1vw,11px);letter-spacing:.08em}
+  #nav .ncta {padding:.65rem .85rem!important}
+}
+@media(max-width:960px){
+  #nav #voice-guide {width:44px;padding:0}
+  #nav #voice-guide span {display:none}
+}
+@media(max-width:768px){
+  #nav #voice-guide {position:absolute;right:calc(var(--inset) + 108px);top:10px}
+}
+@media(max-width:360px){
+  .celebration #nav,.celebration #nav.sc {padding-inline:10px}
+  #nav .nlogo {--face:93px}
+  #nav #voice-guide {right:106px}
+  .celebration #cbot {right:58px}
+}
+@media(prefers-reduced-motion:reduce){#voice-guide[data-speaking] .vg-waves{animation:none}}
+@media print {#voice-guide{display:none!important}}

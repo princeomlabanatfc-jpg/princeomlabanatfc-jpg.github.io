@@ -5,7 +5,7 @@
 <meta name="google-site-verification" content="RkJxq8l0TFuV9D9Shwr-7R7DtLeUv9JfZ1YkZdvPsps" />
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; worker-src 'none'; trusted-types 'none'; require-trusted-types-for 'script'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="preload" href="rangoli.js?v=film1" as="script">
+<link rel="preload" href="rangoli.js?v=film-host18" as="script">
 <link rel="icon" type="image/png" sizes="192x192" href="images/rtc-logo.png">
 <link rel="apple-touch-icon" href="images/rtc-logo.png">
 <meta name="referrer" content="no-referrer">
@@ -67,12 +67,13 @@
 {"@type":"Question","name":"How many guests can RTC serve?","acceptedAnswer":{"@type":"Answer","text":"RTC comfortably caters events from 50 to 5000+ guests, maintaining consistent food quality and professional service across all event sizes."}}
 ]}
 </script>
+<link rel="stylesheet" href="guide.css?v=18">
 </head>
 <body class="celebration">
 <dialog class="sound-choice" id="rtc-entry" aria-labelledby="sound-title" aria-describedby="sound-help">
   <div class="entry-caption" aria-hidden="true">Outdoor Catering</div>
   <h2 id="sound-title" tabindex="-1" autofocus>Enter with sound?</h2>
-  <p id="sound-help">For the welcome message and event films.</p>
+  <p id="sound-help">Hear a Hinglish welcome and voice tips when you pause. Includes sound for event films.</p>
   <div class="entry-actions">
     <button type="button" data-sound="on"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound on</button>
     <button type="button" data-sound="off"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg>Stay muted</button>
@@ -85,8 +86,7 @@
     <button type="button" data-dismiss>Not now</button>
   </div>
 </aside>
-<button type="button" id="rtc-greeting" hidden>Play welcome</button>
-<script src="rangoli.js?v=film1" async></script>
+<script src="rangoli.js?v=film-host18" async></script>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
 <!-- SCROLL PROGRESS -->
@@ -163,6 +163,15 @@
   </a>
   <ul class="nlinks"><li><a href="#about">About</a></li><li><a href="#events">Events</a></li><li><a href="#packages">Packages</a></li><li><a href="#menu">Menu</a></li><li><a href="#tasting">Tasting</a></li><li><a href="#inquiry" class="ncta">Book Now</a></li></ul>
   <div style="display:flex;align-items:center;gap:.75rem"><button class="burg" id="burg" type="button" aria-controls="mm" aria-expanded="false" aria-label="Navigation menu" data-toggle-menu><span></span><span></span><span></span></button></div>
+  <button id="voice-guide" type="button" aria-label="Hinglish voice guide" aria-pressed="false" title="Turn on Hinglish voice guide">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3z"/>
+      <path class="vg-waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
+      <path class="vg-cross" d="m16 9 6 6m0-6-6 6"/>
+    </svg>
+    <span>Voice off</span>
+  </button>
+  <audio id="host-audio" preload="none" hidden></audio>
 </nav>
 <nav id="mm" aria-label="Mobile navigation" inert>
   <a href="#about" data-close-menu>About</a>
@@ -646,7 +655,8 @@
 </div>
 
 
-<script src="site.js?v=rtc8" defer></script>
+<script src="site.js?v=host18" defer></script>
+<script src="guide.js?v=18" defer></script>
 <script src="catering-assistant.js?v=rtc6" defer></script>
 <script src="hero-film.js?v=welcome1" defer></script>
 <script src="celebration.js?v=rtc7" defer></script>

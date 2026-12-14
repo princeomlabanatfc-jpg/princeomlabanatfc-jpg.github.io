@@ -6,14 +6,13 @@ const preview=location.protocol==='file:'||new URLSearchParams(location.search).
 if(!body)return;
 const dialog=document.getElementById('rtc-entry');
 const offer=document.getElementById('rtc-invite');
-const voiceButton=document.getElementById('rtc-greeting');
 const atHome=()=>!location.hash||location.hash==='#hero';
 const nearHero=()=>atHome()&&scrollY<=32;
 const read=key=>{try{return sessionStorage.getItem(key)}catch{return null}};
 const store=(key,value)=>{try{sessionStorage.setItem(key,value)}catch{}};
 const limit=10000;
 let sound=preview?null:read('rtc-sound');
-let running=false,played=false,replay,requested=false,voice,spoken=false,offerTimer;
+let running=false,played=false,replay,requested=false,offerTimer;
 let pageLeft=false;
 const update=()=>document.dispatchEvent(new Event('rtc-served'));
 // A network error on a <picture> source does not select its fallback automatically.
@@ -30,50 +29,13 @@ function setSound(value){
  if(!preview)store('rtc-sound',value);
  document.dispatchEvent(new Event('rtc-sound'));
 }
-function stopVoice(){
- if(voice)voice.pause();
- voiceButton.hidden=true;
-}
-function prepareVoice(){
- if(voice||sound!=='on'||spoken)return;
- voice=new Audio();
- voice.preload='auto';voice.src='media/welcome.mp3';
- voice.addEventListener('ended',()=>{voiceButton.hidden=true;refreshControl()});
- voice.addEventListener('playing',()=>{
-   if(!nearHero()||document.hidden||running||sound!=='on'){stopVoice();return}
-   voiceButton.textContent='Mute welcome';
-   voiceButton.hidden=false;
- });
- voice.addEventListener('error',()=>{voiceButton.hidden=true});
-}
-function welcome(){
- if(spoken||!nearHero()||pageLeft||running)return;
- if(!sound){
-   voiceButton.textContent='Enable sound';voiceButton.hidden=false;return
- }
- if(sound!=='on')return;
- if(document.hidden){
-   document.addEventListener('visibilitychange',welcome,{once:true});return
- }
- prepareVoice();spoken=true;
- voice.play().catch(error=>{
-   if(error.name==='NotAllowedError'&&nearHero()&&!running&&sound==='on'){
-     voiceButton.textContent='Play welcome';voiceButton.hidden=false;
-   }
- });
-}
-voiceButton.addEventListener('click',()=>{
- if(voice&&!voice.paused){stopVoice();setSound('off')}
- else{if(sound!=='on')setSound('on');spoken=false;welcome()}
-});
 document.addEventListener('rtc-film-sound',()=>{
  sound=body.dataset.rtcSound;
  if(!preview)store('rtc-sound',sound);
- if(sound==='off')stopVoice()
 });
 function refreshControl(){
  if(replay){
-   const hidden=running||!nearHero()||dialog.open||!offer.hidden||!voiceButton.hidden;
+   const hidden=running||!nearHero()||dialog.open||!offer.hidden;
    if(replay.hidden!==hidden)replay.hidden=hidden;
    const text=played?'Replay intro':'Play intro';
    if(replay.textContent!==text)replay.textContent=text;
@@ -102,19 +64,18 @@ document.addEventListener('keydown',e=>{
 });
 function leaveHero(){
  if(!nearHero()){
-   hideInvite();stopVoice();
+   hideInvite();
    if(!running)update();
  }
  refreshControl()
 }
 window.addEventListener('scroll',()=>{
- if(scrollY>32&&(!offer.hidden||offerTimer||!voiceButton.hidden||dialog.open))leaveHero();
+ if(scrollY>32&&(!offer.hidden||offerTimer||dialog.open))leaveHero();
  refreshControl()
 },{passive:true});
 window.addEventListener('hashchange',leaveHero);
-window.addEventListener('pagehide',()=>{pageLeft=true;hideInvite();stopVoice()});
+window.addEventListener('pagehide',()=>{pageLeft=true;hideInvite()});
 window.addEventListener('pageshow',()=>{pageLeft=false});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
 if(preview){
  replay=document.createElement('button');replay.id='rangoli-replay';replay.type='button';
  replay.addEventListener('click',()=>{requested=true;hideInvite();play(true)});
@@ -131,7 +92,7 @@ function auto(){
  if(!nearHero())return;
  if(sound)setSound(sound);
  if(!direct()){play(false);return}
- update();welcome();
+ update();
  if(!viewed)invite();
  refreshControl()
 }
@@ -139,7 +100,7 @@ auto();
 
 function play(manual){
 if(running)return;
-running=true;stopVoice();refreshControl();
+running=true;refreshControl();
 const ctrl=new AbortController(),listen=(obj,e,fn)=>obj.addEventListener(e,fn,{signal:ctrl.signal,passive:true});
 const video=document.createElement('video');
 video.muted=true;
@@ -197,7 +158,6 @@ function exit(reason){
  const missed=reason==='missed';
  if(!missed&&!preview&&!pageLeft)store('rtc-rangoli','1');
  if(!pageLeft&&nearHero()){
-   welcome();
    if(missed&&!manual)invite();
    if(missed&&manual){
      offer.querySelector('p').textContent='The intro couldn’t load. Try again?';
@@ -299,8 +259,9 @@ function hold(){
 function choose(value){
  if(done||phase!=='choice')return;
  phase='zoom';
- setSound(value);prepareVoice();
  dialog.classList.add('leaving');
+ setSound(value);
+ document.dispatchEvent(new CustomEvent('rtc-guide-choice',{detail:value}));
  try{
    screen=document.createElement('canvas');
    ctx=screen.getContext('2d');

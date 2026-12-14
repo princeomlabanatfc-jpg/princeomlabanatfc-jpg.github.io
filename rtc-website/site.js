@@ -236,7 +236,10 @@ inquiryForm.addEventListener('submit', event => {
   inquiryForm.hidden = true;
   inquiryReview.hidden = false;
   document.getElementById('edit-inquiry').hidden = false;
-  document.getElementById('review-title').focus();
+  const reviewTitle = document.getElementById('review-title');
+  reviewTitle.focus({preventScroll:true});
+  inquiryReview.scrollIntoView({block:'center',behavior:'instant'});
+  document.dispatchEvent(new Event('rtc-inquiry-ready'));
 });
 
 for (const id of ['fN', 'fP']) {
