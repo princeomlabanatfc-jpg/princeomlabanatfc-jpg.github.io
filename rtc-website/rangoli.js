@@ -121,8 +121,11 @@ const layout=()=>{
 };
 const format=layout();
 const net=navigator.connection;
-const light=net?.saveData||/2g|3g/.test(net?.effectiveType)||
- (net?.downlink>0&&net.downlink<7.5);
+// A single download per visit. Reserve the smaller encodes for constrained links.
+const mbps=net?.downlink||0;
+const light=net?.saveData||/2g|3g/.test(net?.effectiveType)||(mbps>0&&mbps<4);
+const tier=light?'-lite':mbps>0&&mbps<8?'':'-hd';
+const version='?v=clarity1';
 const base='media/intro/';
 let phase='loading',done=false,alarm,frame,ready=false,pausedAt,start;
 let lawn,formatShown,center,screen,ctx;
@@ -193,7 +196,7 @@ async function prepareLawn(name){
  const token=++photoToken;
  const img=new Image();
  img.alt='';img.decoding='async';img.className='rtc-lawn';
- img.src=base+name+'.webp';
+ img.src=base+name+'.webp'+version;
  await img.decode();
  if(done||token!==photoToken||phase==='zoom')return;
  if(lawn)lawn.replaceWith(img);
@@ -214,7 +217,7 @@ function untilLoaded(){
    };
    for(const key of ['loadeddata','progress','canplay','canplaythrough','suspend'])listen(video,key,check);
    listen(video,'error',reject);
-   video.src=base+format+(light?'-lite':'')+'.mp4'
+   video.src=base+format+tier+'.mp4'+version
  })
 }
 async function resume(){
@@ -274,7 +277,7 @@ function choose(value){
 }
 function resizeZoom(){
  const w=layer.clientWidth,h=layer.clientHeight;
- const ratio=Math.min(devicePixelRatio||1,2,1600/Math.max(w,h));
+ const ratio=Math.min(devicePixelRatio||1,3,Math.sqrt(2550000/(w*h)),2400/Math.max(w,h));
  screen.width=Math.round(w*ratio);screen.height=Math.round(h*ratio);
  register()
 }
